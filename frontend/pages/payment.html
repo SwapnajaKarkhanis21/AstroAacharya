@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment — Astro Aacharya</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .report-type-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--purple), var(--purple-light));
+      color: #fff;
+      padding: 6px 18px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="nav">
+      <a href="/" class="logo">✦ Astro <span>Aacharya</span></a>
+      <button class="nav-hamburger" aria-label="Menu"
+        onclick="document.getElementById('navLinks').classList.toggle('open')">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/">Home</a></li>
+        <li><a href="/pages/about">About Us</a></li>
+        <li><a href="/pages/why-us">Why Choose Us</a></li>
+        <li><a href="/pages/order">Get Report</a></li>
+        <li><a href="/pages/status">Track Report</a></li>
+      </ul>
+    </nav>
+
+    <section class="page-wrap">
+      <div class="form-card" style="max-width:900px">
+        <h2>Complete Payment</h2>
+        <p class="subtitle">Scan UPI QR or pay manually, then upload screenshot</p>
+        <div id="alert" class="alert" style="display:none"></div>
+
+        <div style="text-align:center">
+          <div class="report-type-badge" id="reportTypeBadge">Loading...</div>
+        </div>
+        <div class="code-box" id="reportCode">—</div>
+
+        <div class="payment-grid">
+          <div class="qr-box">
+            <div id="qrBox" style="margin:0 auto 16px;display:flex;align-items:center;justify-content:center;text-align:center;">
+              <!-- QR loads here -->
+            </div>
+            <p class="upi-id" id="upiId">Loading...</p>
+            <p class="amount-tag">₹<span id="amount">—</span></p>
+            <p style="color:#666;font-size:0.85rem;margin-top:4px">Pay exact amount &amp; upload proof below</p>
+          </div>
+
+          <div>
+            <form id="paymentForm">
+              <div class="form-group">
+                <label>Payment Screenshot *</label>
+                <input type="file" id="screenshot" accept="image/*,.pdf" required />
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">
+                Upload &amp; Submit Payment
+              </button>
+            </form>
+            <p style="margin-top:20px;text-align:center">
+              <a href="/pages/status" style="color:var(--purple)">Track your report status →</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    const code = sessionStorage.getItem("report_code");
+    if (!code) { window.location.href = "/pages/order"; }
+    document.getElementById("reportCode").textContent = code;
+
+    /* ── Mock UPI QR Builder ── */
+    function buildMockQR(upiId, amount) {
+      // Deterministic pseudo-random pixel grid seeded from upiId string
+      function seededRand(str, i) {
+        let h = 0;
+        for (let c = 0; c < str.length; c++) h = Math.imul(31, h) + str.charCodeAt(c) | 0;
+        h = Math.imul(h ^ (i * 2654435761), 1540483477);
+        return ((h >>> 16) ^ h) & 1;
+      }
+
+      const SIZE = 21;   // 21×21 QR module grid
+      const CELL = 9;    // px per module
+      const QUIET = 4;   // quiet zone modules
+      const TOTAL = (SIZE + QUIET * 2) * CELL;
+      const seed = upiId + amount;
+
+      let dots = '';
+
+      // Draw pseudo-random data modules (skip corner finder zones)
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          // Reserve corner 7×7 finder pattern areas + 1 separator
+          const inTopLeft     = r < 8 && c < 8;
+          const inTopRight    = r < 8 && c >= SIZE - 8;
+          const inBottomLeft  = r >= SIZE - 8 && c < 8;
+          if (inTopLeft || inTopRight || inBottomLeft) continue;
+
+          if (seededRand(seed, r * SIZE + c)) {
+            const x = (QUIET + c) * CELL;
+            const y = (QUIET + r) * CELL;
+            dots += `<rect x="${x}" y="${y}" width="${CELL - 1}" height="${CELL - 1}" fill="#1a0a2e"/>`;
+          }
+        }
+      }
+
+      // Helper: draw a 7×7 finder pattern at (ox, oy) in module coords
+      function finder(ox, oy) {
+        const px = (QUIET + ox) * CELL, py = (QUIET + oy) * CELL;
+        const outer = 7 * CELL, inner = 5 * CELL, core = 3 * CELL;
+        return `
+          <rect x="${px}" y="${py}" width="${outer}" height="${outer}" fill="#1a0a2e"/>
+          <rect x="${px+CELL}" y="${py+CELL}" width="${inner}" height="${inner}" fill="#fff"/>
+          <rect x="${px+2*CELL}" y="${py+2*CELL}" width="${core}" height="${core}" fill="#1a0a2e"/>`;
+      }
+
+      // Timing strips (alternating modules row 6 and col 6)
+      let timing = '';
+      for (let i = 8; i < SIZE - 8; i++) {
+        if (i % 2 === 0) {
+          timing += `<rect x="${(QUIET+i)*CELL}" y="${(QUIET+6)*CELL}" width="${CELL-1}" height="${CELL-1}" fill="#1a0a2e"/>`;
+          timing += `<rect x="${(QUIET+6)*CELL}" y="${(QUIET+i)*CELL}" width="${CELL-1}" height="${CELL-1}" fill="#1a0a2e"/>`;
+        }
+      }
+
+      // Center logo placeholder
+      const logoSize = 36;
+      const logoX = (TOTAL - logoSize) / 2;
+      const logoY = (TOTAL - logoSize) / 2;
+
+      return `
+        <div style="background:#fff;border-radius:12px;padding:12px;display:inline-block;box-shadow:0 2px 16px rgba(0,0,0,0.18);">
+          <svg viewBox="0 0 ${TOTAL} ${TOTAL}" width="200" height="200" xmlns="http://www.w3.org/2000/svg">
+            <rect width="${TOTAL}" height="${TOTAL}" fill="#fff"/>
+            ${dots}
+            ${finder(0, 0)}
+            ${finder(SIZE - 7, 0)}
+            ${finder(0, SIZE - 7)}
+            ${timing}
+            <!-- UPI logo center -->
+            <rect x="${logoX}" y="${logoY}" width="${logoSize}" height="${logoSize}" rx="5" fill="#fff" stroke="#e2e8f0" stroke-width="1"/>
+            <text x="${TOTAL/2}" y="${logoY + 14}" fill="#5c2d91" font-size="9" font-weight="bold" text-anchor="middle" font-family="Arial,sans-serif">BHIM</text>
+            <text x="${TOTAL/2}" y="${logoY + 26}" fill="#1a73e8" font-size="8" font-weight="bold" text-anchor="middle" font-family="Arial,sans-serif">UPI</text>
+          </svg>
+          <div style="text-align:center;margin-top:6px;font-size:0.72rem;color:#555;font-family:Arial,sans-serif;">
+            Scan &amp; Pay ₹<strong>${amount}</strong>
+          </div>
+        </div>`;
+    }
+
+    const TYPE_LABELS = {
+      numerology: "🔢 Numerology Report",
+      astrology:  "⭐ Astrology Report",
+      combined:   "✦ Combined Report",
+    };
+
+    async function loadPaymentInfo() {
+      try {
+        // Fetch amount specific to this report's type
+        const res = await fetch(`/api/payments/info/${encodeURIComponent(code)}`);
+        const data = await res.json();
+
+        document.getElementById("upiId").textContent = data.upi_id;
+        document.getElementById("amount").textContent = data.amount;
+        document.getElementById("reportTypeBadge").textContent =
+          TYPE_LABELS[data.report_type] || data.report_type_label || "Premium Report";
+
+        document.getElementById("qrBox").innerHTML = buildMockQR(data.upi_id, data.amount);
+      } catch (e) {
+        // Fallback to generic info
+        const res = await fetch("/api/payments/info");
+        const data = await res.json();
+        document.getElementById("upiId").textContent = data.upi_id;
+        document.getElementById("amount").textContent = data.amount;
+        const rtype = sessionStorage.getItem("report_type") || "combined";
+        document.getElementById("reportTypeBadge").textContent = TYPE_LABELS[rtype] || "Premium Report";
+      }
+    }
+    loadPaymentInfo();
+
+    document.getElementById("paymentForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const alertEl = document.getElementById("alert");
+      const file = document.getElementById("screenshot").files[0];
+      if (!file) return;
+
+      const fd = new FormData();
+      fd.append("report_code", code);
+      fd.append("file", file);
+
+      try {
+        const res = await fetch("/api/payments/upload", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Upload failed");
+        alertEl.className = "alert alert-success";
+        alertEl.style.display = "block";
+        alertEl.textContent = data.message;
+        setTimeout(() => { window.location.href = "/pages/status"; }, 2000);
+      } catch (err) {
+        alertEl.className = "alert alert-error";
+        alertEl.style.display = "block";
+        alertEl.textContent = err.message;
+      }
+    });
+  </script>
+</body>
+</html>

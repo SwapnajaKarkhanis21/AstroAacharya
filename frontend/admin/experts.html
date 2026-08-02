@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experts - Astro Aacharya Admin</title>
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="admin-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h1>Astro Aacharya Admin</h1>
+        </div>
+        <button class="nav-toggle" id="navToggle" aria-label="Menu">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="nav-menu" id="navMenu">
+            <a href="/admin/dashboard">Dashboard</a>
+            <a href="/admin/users">Users</a>
+            <a href="/admin/reports">Reports</a>
+            <a href="/admin/experts" class="active">Experts</a>
+            <a href="/admin/payments">Payments</a>
+            <a href="/admin/datasets">Datasets</a>
+            <a href="/admin/translations">Translations</a>
+            <a href="/admin/analytics">Analytics</a>
+            <a href="#" id="logoutBtn">Logout</a>
+        </div>
+    </nav>
+    
+    <main class="content">
+        <div class="page-header">
+            <h2>Experts Management</h2>
+            <button class="btn btn-primary" onclick="openModal('expertModal')">Add Expert</button>
+        </div>
+        
+        <div class="data-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Specialization</th>
+                        <th>Phone</th>
+                        <th>Experience</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="expertsTableBody">
+                    <tr>
+                        <td colspan="8" class="empty-state">Loading experts...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+    
+    <!-- Expert Modal -->
+    <div id="expertModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3>Add Expert</h3>
+            <form id="expertForm">
+                <div class="form-group">
+                    <label for="expertName">Name</label>
+                    <input type="text" id="expertName" name="name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="expertEmail">Email</label>
+                    <input type="email" id="expertEmail" name="email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="expertPassword">Password</label>
+                    <input type="password" id="expertPassword" name="password" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="expertSpecialization">Specialization</label>
+                    <select id="expertSpecialization" name="specialization" required>
+                        <option value="Numerology">Numerology</option>
+                        <option value="Astrology">Astrology</option>
+                        <option value="Vastu">Vastu</option>
+                        <option value="Palmistry">Palmistry</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="expertPhone">Phone</label>
+                    <input type="tel" id="expertPhone" name="phone">
+                </div>
+                
+                <div class="form-group">
+                    <label for="expertExperience">Experience (Years)</label>
+                    <input type="number" id="expertExperience" name="experience_years">
+                </div>
+                
+                <div class="form-group">
+                    <label for="expertBio">Bio</label>
+                    <textarea id="expertBio" name="bio" rows="3"></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Add Expert</button>
+            </form>
+        </div>
+    </div>
+    
+    <script src="/js/admin-auth.js"></script>
+    <script src="/js/admin-api.js"></script>
+    <script>
+        // Load experts
+        document.addEventListener('DOMContentLoaded', async () => {
+            const toggle = document.getElementById('navToggle');
+            if (toggle) toggle.addEventListener('click', function() {
+                this.classList.toggle('open');
+                document.getElementById('navMenu').classList.toggle('open');
+            });
+            await loadExperts();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users - Astro Aacharya Admin</title>
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="admin-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h1>Astro Aacharya Admin</h1>
+        </div>
+        <button class="nav-toggle" id="navToggle" aria-label="Menu">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="nav-menu" id="navMenu">
+            <a href="/admin/dashboard">Dashboard</a>
+            <a href="/admin/users" class="active">Users</a>
+            <a href="/admin/reports">Reports</a>
+            <a href="/admin/experts">Experts</a>
+            <a href="/admin/payments">Payments</a>
+            <a href="/admin/datasets">Datasets</a>
+            <a href="/admin/translations">Translations</a>
+            <a href="/admin/analytics">Analytics</a>
+            <a href="#" id="logoutBtn">Logout</a>
+        </div>
+    </nav>
+    
+    <main class="content">
+        <div class="page-header">
+            <h2>Users Management</h2>
+            <div class="page-actions">
+                <input type="text" id="searchUsers" placeholder="Search users..." class="search-input">
+                <select id="filterStatus" class="filter-select">
+                    <option value="">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="data-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Language</th>
+                        <th>Status</th>
+                        <th>Reports</th>
+                        <th>Joined</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                    <tr>
+                        <td colspan="9" class="empty-state">Loading users...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="pagination">
+            <button class="btn btn-secondary" id="prevPage">Previous</button>
+            <span id="pageInfo">Page 1 of 1</span>
+            <button class="btn btn-secondary" id="nextPage">Next</button>
+        </div>
+    </main>
+    
+    <script src="/js/admin-auth.js"></script>
+    <script src="/js/admin-api.js"></script>
+    <script>
+        // Load users
+        document.addEventListener('DOMContentLoaded', async () => {
+            const toggle = document.getElementById('navToggle');
+            if (toggle) toggle.addEventListener('click', function() {
+                this.classList.toggle('open');
+                document.getElementById('navMenu').classList.toggle('open');
+            });
+            await loadUsers(1);
+        });
+    </script>
+</body>
+</html>

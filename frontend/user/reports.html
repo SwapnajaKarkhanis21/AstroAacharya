@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - Astro Aacharya</title>
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body class="reports-page">
+    <nav class="navbar">
+        <div class="nav-brand"><h1>Astro Aacharya</h1></div>
+        <button class="nav-toggle" id="navToggle" aria-label="Menu">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="nav-menu" id="navMenu">
+            <a href="/user/dashboard">Dashboard</a>
+            <a href="/user/reports" class="active">Reports</a>
+            <a href="/user/consultations">Consultations</a>
+            <a href="/user/assistant">Assistant</a>
+            <a href="/user/profile">Profile</a>
+            <a href="#" id="logoutBtn">Logout</a>
+        </div>
+    </nav>
+    
+    <main class="reports-content">
+        <h2>My Reports</h2>
+        
+        <div class="report-tabs">
+            <button class="tab-btn active" data-tab="generate">Generate Report</button>
+            <button class="tab-btn" data-tab="my-reports">My Reports</button>
+        </div>
+        
+        <div class="tab-content active" id="generate-tab">
+            <div class="report-types">
+                <div class="report-type-card">
+                    <h3>Numerology Report</h3>
+                    <p>Comprehensive 38-section numerology analysis</p>
+                    <ul>
+                        <li>Life Path Number</li>
+                        <li>Destiny Number</li>
+                        <li>Soul Number</li>
+                        <li>Personality Number</li>
+                        <li>And 34 more sections</li>
+                    </ul>
+                    <p class="price">₹99</p>
+                    <button class="btn btn-primary" onclick="showNumerologyForm()">Generate Report</button>
+                </div>
+                
+                <div class="report-type-card">
+                    <h3>Astrology Report</h3>
+                    <p>Detailed 23-section astrology analysis</p>
+                    <ul>
+                        <li>Zodiac Sign Analysis</li>
+                        <li>Ascendant Analysis</li>
+                        <li>Moon Sign Analysis</li>
+                        <li>Planet Positions</li>
+                        <li>And 19 more sections</li>
+                    </ul>
+                    <p class="price">₹99</p>
+                    <button class="btn btn-primary" onclick="showAstrologyForm()">Generate Report</button>
+                </div>
+                
+                <div class="report-type-card featured">
+                    <div class="badge">Best Value</div>
+                    <h3>Combined Report</h3>
+                    <p>Both numerology and astrology reports</p>
+                    <ul>
+                        <li>Complete Numerology Analysis</li>
+                        <li>Complete Astrology Analysis</li>
+                        <li>Integrated Insights</li>
+                        <li>Comprehensive Guidance</li>
+                    </ul>
+                    <p class="price">₹149</p>
+                    <button class="btn btn-primary" onclick="showCombinedForm()">Generate Both</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="my-reports-tab">
+            <div id="myReportsList" class="reports-list">
+                <p class="empty-state">No reports generated yet</p>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Numerology Form Modal -->
+    <div id="numerologyModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3>Generate Numerology Report</h3>
+            <form id="numerologyForm">
+                <div class="form-group">
+                    <label for="numName">Name</label>
+                    <input type="text" id="numName" name="name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="numBirthDate">Birth Date</label>
+                    <input type="date" id="numBirthDate" name="birthDate" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="numLanguage">Language</label>
+                    <select id="numLanguage" name="language">
+                        <option value="en">English</option>
+                        <option value="hi">Hindi</option>
+                        <option value="mr">Marathi</option>
+                        <option value="gu">Gujarati</option>
+                        <option value="ta">Tamil</option>
+                        <option value="te">Telugu</option>
+                        <option value="kn">Kannada</option>
+                        <option value="bn">Bengali</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Generate Report</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Astrology Form Modal -->
+    <div id="astrologyModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3>Generate Astrology Report</h3>
+            <form id="astrologyForm">
+                <div class="form-group">
+                    <label for="astroName">Name</label>
+                    <input type="text" id="astroName" name="name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="astroBirthDate">Birth Date</label>
+                    <input type="date" id="astroBirthDate" name="birthDate" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="astroBirthTime">Birth Time</label>
+                    <input type="time" id="astroBirthTime" name="birthTime" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="astroBirthPlace">Birth Place</label>
+                    <div class="cs-wrap">
+                      <input type="text" id="astroBirthPlace" name="birthPlace" required autocomplete="off" placeholder="Type city name…" />
+                      <ul class="cs-list" role="listbox"></ul>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="astroLatitude">Latitude</label>
+                    <input type="number" step="any" id="astroLatitude" name="latitude" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="astroLongitude">Longitude</label>
+                    <input type="number" step="any" id="astroLongitude" name="longitude" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="astroLanguage">Language</label>
+                    <select id="astroLanguage" name="language">
+                        <option value="en">English</option>
+                        <option value="hi">Hindi</option>
+                        <option value="mr">Marathi</option>
+                        <option value="gu">Gujarati</option>
+                        <option value="ta">Tamil</option>
+                        <option value="te">Telugu</option>
+                        <option value="kn">Kannada</option>
+                        <option value="bn">Bengali</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Generate Report</button>
+            </form>
+        </div>
+    </div>
+    
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/city-search.js"></script>
+    <script src="/js/reports.js"></script>
+    <script>
+        document.getElementById('navToggle').addEventListener('click', function() {
+            this.classList.toggle('open');
+            document.getElementById('navMenu').classList.toggle('open');
+        });
+    </script>
+</body>
+</html>

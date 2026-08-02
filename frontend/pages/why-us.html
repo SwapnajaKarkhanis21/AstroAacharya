@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Why Choose Us — Astro Aacharya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    /* ── Hero ── */
+    .why-hero { text-align:center; padding:72px 0 56px; animation:fadeUp 0.8s ease; }
+    .why-hero h1 { font-family:var(--font-display); font-size:clamp(2.2rem,5vw,3.6rem); color:#fff; line-height:1.15; margin-bottom:18px; }
+    .why-hero h1 em { color:var(--gold); font-style:italic; }
+    .why-hero p { color:rgba(255,255,255,0.75); font-size:1.1rem; max-width:620px; margin:0 auto; }
+    .gold-divider { width:80px; height:3px; background:linear-gradient(90deg,transparent,var(--gold),transparent); margin:24px auto; border-radius:2px; }
+    .active-link { color:var(--gold) !important; border-bottom:2px solid var(--gold); padding-bottom:2px; }
+
+    /* ── Comparison table ── */
+    .compare-section { margin-bottom:48px; animation:fadeUp 0.7s ease 0.1s backwards; }
+    .compare-section h2 { font-family:var(--font-display); color:#fff; font-size:1.9rem; text-align:center; margin-bottom:8px; }
+    .compare-table-wrap { overflow-x:auto; border-radius:var(--radius); border:1px solid rgba(212,175,55,0.25); margin-top:28px; }
+    .compare-table { width:100%; border-collapse:collapse; background:rgba(45,27,78,0.7); backdrop-filter:blur(12px); }
+    .compare-table th { padding:18px 20px; font-size:0.95rem; font-weight:700; letter-spacing:0.04em; }
+    .compare-table th:first-child { text-align:left; color:rgba(255,255,255,0.7); background:transparent; }
+    .compare-table th.us-col { background:linear-gradient(135deg,var(--purple),var(--purple-light)); color:var(--gold); text-align:center; }
+    .compare-table th.them-col { background:rgba(0,0,0,0.3); color:rgba(255,255,255,0.5); text-align:center; }
+    .compare-table td { padding:16px 20px; border-top:1px solid rgba(255,255,255,0.06); font-size:0.93rem; }
+    .compare-table td:first-child { color:rgba(255,255,255,0.85); font-weight:500; }
+    .compare-table td.us-val { text-align:center; background:rgba(75,0,130,0.15); }
+    .compare-table td.them-val { text-align:center; color:rgba(255,255,255,0.4); }
+    .compare-table tr:hover td { background:rgba(212,175,55,0.04); }
+    .tick { color:#4caf50; font-size:1.2rem; font-weight:700; }
+    .cross { color:#f44336; font-size:1.2rem; }
+    .partial { color:#ff9800; font-size:0.85rem; }
+
+    /* ── 8 Reasons ── */
+    .reasons-section { margin-bottom:48px; animation:fadeUp 0.7s ease 0.2s backwards; }
+    .reasons-section h2 { font-family:var(--font-display); color:#fff; font-size:1.9rem; text-align:center; margin-bottom:8px; }
+    .reasons-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:24px; margin-top:32px; }
+    .reason-card { background:var(--glass); backdrop-filter:blur(12px); border:1px solid rgba(212,175,55,0.18); border-radius:var(--radius); padding:32px 28px; transition:border-color 0.3s,transform 0.3s; }
+    .reason-card:hover { border-color:var(--gold); transform:translateY(-5px); }
+    .reason-num { font-family:var(--font-display); font-size:3rem; color:rgba(212,175,55,0.2); line-height:1; margin-bottom:4px; }
+    .reason-card h3 { font-family:var(--font-display); color:var(--gold); font-size:1.3rem; margin-bottom:10px; }
+    .reason-card p { color:rgba(255,255,255,0.72); font-size:0.93rem; line-height:1.75; }
+
+    /* ── How it works ── */
+    .process-section { margin-bottom:48px; animation:fadeUp 0.7s ease 0.3s backwards; }
+    .process-section h2 { font-family:var(--font-display); color:#fff; font-size:1.9rem; text-align:center; margin-bottom:8px; }
+    .process-steps { display:grid; grid-template-columns:repeat(4,1fr); gap:0; margin-top:36px; }
+    .process-step { text-align:center; padding:0 20px; position:relative; }
+    .process-step:not(:last-child)::after { content:"→"; position:absolute; right:-12px; top:22px; color:var(--gold); font-size:1.4rem; opacity:0.5; }
+    .step-num { width:60px; height:60px; border-radius:50%; background:linear-gradient(135deg,var(--purple),var(--purple-light)); border:2px solid var(--gold); display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-size:1.5rem; color:var(--gold); margin:0 auto 16px; }
+    .process-step h4 { color:#fff; font-weight:600; margin-bottom:8px; font-size:0.95rem; }
+    .process-step p { color:rgba(255,255,255,0.6); font-size:0.83rem; line-height:1.6; }
+
+    /* ── Testimonials ── */
+    .testimonials-section { margin-bottom:48px; animation:fadeUp 0.7s ease 0.35s backwards; }
+    .testimonials-section h2 { font-family:var(--font-display); color:#fff; font-size:1.9rem; text-align:center; margin-bottom:8px; }
+    .testimonials-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:24px; margin-top:32px; }
+    .testimonial-card { background:var(--glass); backdrop-filter:blur(12px); border:1px solid rgba(212,175,55,0.18); border-radius:var(--radius); padding:28px 24px; position:relative; }
+    .testimonial-card::before { content:'"'; font-family:var(--font-display); font-size:5rem; color:var(--gold); opacity:0.15; position:absolute; top:8px; left:20px; line-height:1; }
+    .testimonial-card p { color:rgba(255,255,255,0.8); font-size:0.95rem; line-height:1.75; margin-bottom:20px; font-style:italic; }
+    .t-author { display:flex; align-items:center; gap:12px; }
+    .t-avatar { width:44px; height:44px; border-radius:50%; background:linear-gradient(135deg,var(--purple),var(--gold)); display:flex; align-items:center; justify-content:center; font-size:1.2rem; flex-shrink:0; }
+    .t-name { color:#fff; font-weight:600; font-size:0.9rem; }
+    .t-loc { color:var(--gold); font-size:0.78rem; }
+    .stars { color:var(--gold); font-size:0.85rem; letter-spacing:2px; margin-bottom:4px; }
+
+    /* ── Guarantee ── */
+    .guarantee-section { background:linear-gradient(135deg,rgba(75,0,130,0.5),rgba(45,27,78,0.8)); border:1px solid rgba(212,175,55,0.35); border-radius:var(--radius); padding:48px; text-align:center; margin-bottom:48px; animation:fadeUp 0.7s ease 0.4s backwards; }
+    .guarantee-section .g-icon { font-size:3.5rem; margin-bottom:16px; }
+    .guarantee-section h2 { font-family:var(--font-display); color:var(--gold); font-size:2rem; margin-bottom:16px; }
+    .guarantee-section p { color:rgba(255,255,255,0.8); max-width:600px; margin:0 auto 12px; font-size:1rem; line-height:1.7; }
+    .guarantee-badges { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin-top:24px; }
+    .g-badge { background:rgba(212,175,55,0.15); border:1px solid rgba(212,175,55,0.4); border-radius:50px; padding:8px 20px; color:var(--gold); font-size:0.82rem; font-weight:600; letter-spacing:0.06em; }
+
+    /* ── CTA ── */
+    .why-cta { text-align:center; padding:56px 40px; background:var(--glass); backdrop-filter:blur(12px); border:1px solid rgba(212,175,55,0.25); border-radius:var(--radius); margin-bottom:60px; animation:fadeUp 0.7s ease 0.5s backwards; }
+    .why-cta h2 { font-family:var(--font-display); color:#fff; font-size:2rem; margin-bottom:14px; }
+    .why-cta p { color:rgba(255,255,255,0.75); margin-bottom:28px; font-size:1.05rem; }
+    .cta-buttons { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; }
+
+    /* ── Responsive ── */
+    @media (max-width:768px) {
+      .compare-table th, .compare-table td { padding:12px 10px; font-size:0.82rem; }
+      .guarantee-section { padding:32px 20px; }
+      .why-cta { padding:36px 20px; }
+      .process-steps { grid-template-columns:1fr 1fr; }
+      .process-step:not(:last-child)::after { display:none; }
+      .process-step { margin-bottom:24px; }
+    }
+    @media (max-width:480px) {
+      .process-steps { grid-template-columns:1fr; }
+      .reason-card { padding:24px 18px; }
+      .compare-table th, .compare-table td { padding:10px 8px; font-size:0.78rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Nav -->
+    <nav class="nav">
+      <a href="/" class="logo">✦ Astro <span>Aacharya</span></a>
+      <button class="nav-hamburger" aria-label="Menu"
+        onclick="document.getElementById('navLinks').classList.toggle('open')">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/">Home</a></li>
+        <li><a href="/pages/about">About Us</a></li>
+        <li><a href="/pages/why-us" class="active-link">Why Choose Us</a></li>
+        <li><a href="/pages/order">Get Report</a></li>
+        <li><a href="/pages/status">Track Report</a></li>
+      </ul>
+    </nav>
+
+    <!-- Hero -->
+    <section class="why-hero">
+      <div class="hero-badge">Authentic · Precise · Personal · Trusted</div>
+      <h1>Why Astro Aacharya is <em>Different</em></h1>
+      <div class="gold-divider"></div>
+      <p>Not all reports are the same. Here is exactly what sets us apart from generic apps and one-size-fits-all horoscopes.</p>
+    </section>
+
+    <!-- Comparison Table -->
+    <div class="compare-section">
+      <h2>How We Compare</h2>
+      <div class="gold-divider"></div>
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th class="us-col">✦ Astro Aacharya</th>
+              <th class="them-col">Generic Apps / Sites</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Personalised birth-based calculation</td><td class="us-val"><span class="tick">✓</span> Fully personalised</td><td class="them-val"><span class="cross">✗</span> Generic templates</td></tr>
+            <tr><td>Lo Shu Grid analysis</td><td class="us-val"><span class="tick">✓</span> Complete 1–9 analysis</td><td class="them-val"><span class="partial">⚠ Rarely included</span></td></tr>
+            <tr><td>5-Year personal year forecasts</td><td class="us-val"><span class="tick">✓</span> Quarterly breakdown</td><td class="them-val"><span class="cross">✗</span> Current year only</td></tr>
+            <tr><td>Multilingual reports</td><td class="us-val"><span class="tick">✓</span> English, Hindi, Marathi</td><td class="them-val"><span class="partial">⚠ English only</span></td></tr>
+            <tr><td>Premium PDF document</td><td class="us-val"><span class="tick">✓</span> 25–30 page luxury PDF</td><td class="them-val"><span class="partial">⚠ Basic or no PDF</span></td></tr>
+            <tr><td>Expert review option</td><td class="us-val"><span class="tick">✓</span> Verified astrologers</td><td class="them-val"><span class="cross">✗</span> No human review</td></tr>
+            <tr><td>Sacred remedies &amp; mantras</td><td class="us-val"><span class="tick">✓</span> Personalised per number</td><td class="them-val"><span class="cross">✗</span> Generic suggestions</td></tr>
+            <tr><td>Offline computation (no AI)</td><td class="us-val"><span class="tick">✓</span> 100% deterministic</td><td class="them-val"><span class="cross">✗</span> AI-generated content</td></tr>
+            <tr><td>Chakra &amp; shadow pattern analysis</td><td class="us-val"><span class="tick">✓</span> Full section included</td><td class="them-val"><span class="cross">✗</span> Not available</td></tr>
+            <tr><td>Price</td><td class="us-val"><span class="tick">✓</span> From ₹99 only</td><td class="them-val"><span class="partial">⚠ ₹500–₹5000+</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 8 Reasons -->
+    <div class="reasons-section">
+      <h2>8 Reasons to Choose Us</h2>
+      <div class="gold-divider"></div>
+      <div class="reasons-grid">
+        <div class="reason-card">
+          <div class="reason-num">01</div>
+          <h3>Pure Classical Science</h3>
+          <p>Our engine is built on authentic Pythagorean numerology, Vedic Lo Shu principles, and classical Jyotish — not trendy apps or AI guesses. Every number is computed mathematically, not estimated.</p>
+        </div>
+        <div class="reason-card">
+          <div class="reason-num">02</div>
+          <h3>Deeply Personal Reports</h3>
+          <p>Your report is generated from your unique birth date, time, place, and full name. No two reports are the same. Every section speaks directly to your specific numbers, patterns, and cosmic signature.</p>
+        </div>
+        <div class="reason-card">
+          <div class="reason-num">03</div>
+          <h3>Your Language, Your Culture</h3>
+          <p>We deliver reports in English, Hindi, and Marathi — with language-appropriate terminology, mantras, and cultural context. Reading about your dharma in your mother tongue hits differently.</p>
+        </div>
+        <div class="reason-card">
+          <div class="reason-num">04</div>
+          <h3>Premium Luxury PDF</h3>
+          <p>A beautifully designed 25–30 page PDF in purple and gold — not a plain text dump. Complete with sections for every core number, Lo Shu grid visual, shadow patterns, chakra guidance, and year-wise tables.</p>
+        </div>
+        <div class="reason-card">
+          <div class="reason-num">05</div>
+          <h3>Verified Expert Review</h3>
+          <p>Every report passes through a verified numerologist or astrologer who can add personalised notes, approve the findings, and schedule a one-on-one consultation if needed.</p>
+        </div>
+        <div class="reason-card">
+          <div class="reason-num">06</div>
+          <h3>Actionable Remedies</h3>
+          <p>Unlike vague "wear a yellow sapphire" advice, our remedies are specific, practical, and grounded in classical traditions — with mantras, timing, colours, rituals, and daily alignment practices.</p>
+        </div>
+        <div class="reason-card">
+          <div class="reason-num">07</div>
+          <h3>Honest, Fair Pricing</h3>
+          <p>A complete numerology report starts at just ₹99. No hidden upsells, no subscription traps, no paywall after page 2. You pay once, you get everything, forever.</p>
+        </div>
+        <div class="reason-card">
+          <div class="reason-num">08</div>
+          <h3>Privacy First</h3>
+          <p>Your birth details are used only to generate your report. We do not sell your data, show you ads, or share your information with any third party. Ever.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- How It Works -->
+    <div class="process-section">
+      <h2>How It Works — 4 Simple Steps</h2>
+      <div class="gold-divider"></div>
+      <div class="process-steps">
+        <div class="process-step">
+          <div class="step-num">1</div>
+          <h4>Fill Your Details</h4>
+          <p>Enter your full name, date of birth, birth time, and birth place. Choose report type and language.</p>
+        </div>
+        <div class="process-step">
+          <div class="step-num">2</div>
+          <h4>Pay via UPI</h4>
+          <p>Pay ₹99–₹149 via any UPI app. Screenshot and upload the payment confirmation.</p>
+        </div>
+        <div class="process-step">
+          <div class="step-num">3</div>
+          <h4>Expert Reviews</h4>
+          <p>Our team verifies your payment and a numerologist reviews and approves your report.</p>
+        </div>
+        <div class="process-step">
+          <div class="step-num">4</div>
+          <h4>Download PDF</h4>
+          <p>Your premium report is ready. Use your report code to download and keep it forever.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Testimonials -->
+    <div class="testimonials-section">
+      <h2>What Our Clients Say</h2>
+      <div class="gold-divider"></div>
+      <div class="testimonials-grid">
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p>The report was incredibly detailed. I've tried 3 other numerology sites before — none came close to this level of depth. The Hindi version read beautifully and the remedies were very practical.</p>
+          <div class="t-author">
+            <div class="t-avatar">🙏</div>
+            <div><div class="t-name">Priya S.</div><div class="t-loc">Pune, Maharashtra</div></div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p>I was skeptical at first, but the life path analysis described me so accurately that I shared it with my family. The 5-year forecast has already proven right in several areas. Truly worth every rupee.</p>
+          <div class="t-author">
+            <div class="t-avatar">✨</div>
+            <div><div class="t-name">Rahul M.</div><div class="t-loc">Mumbai, Maharashtra</div></div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p>As someone living in Dubai, I was looking for a Marathi numerology report for my mother. Astro Aacharya delivered exactly that — a stunning PDF she could read and understand fully. Exceptional service.</p>
+          <div class="t-author">
+            <div class="t-avatar">🌟</div>
+            <div><div class="t-name">Sandeep K.</div><div class="t-loc">Dubai, UAE</div></div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p>The shadow pattern section was eye-opening. I've been working on exactly the things it described. The remedies section is now part of my daily routine. This report gave me real direction.</p>
+          <div class="t-author">
+            <div class="t-avatar">🔮</div>
+            <div><div class="t-name">Ananya R.</div><div class="t-loc">Bengaluru, Karnataka</div></div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p>I ordered the combined report — best decision. The astrology section paired with the numerology gave a complete picture. The PDF itself is so beautiful I've printed it and kept it on my desk.</p>
+          <div class="t-author">
+            <div class="t-avatar">💫</div>
+            <div><div class="t-name">Vikram T.</div><div class="t-loc">Jaipur, Rajasthan</div></div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p>At ₹99 I expected something basic. What I got was 28 pages of detailed, personalised analysis. The Lo Shu grid section alone was worth it. I've recommended this to all my friends.</p>
+          <div class="t-author">
+            <div class="t-avatar">⭐</div>
+            <div><div class="t-name">Meera J.</div><div class="t-loc">Chennai, Tamil Nadu</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Guarantee -->
+    <div class="guarantee-section">
+      <div class="g-icon">🛡️</div>
+      <h2>Our Commitment to You</h2>
+      <p>We stand behind every report we deliver. If you have any concerns about the accuracy or quality of your report, our team will personally review it and make it right.</p>
+      <p>Your trust is the foundation of everything we do. That is why thousands of clients return to us — and recommend us to their families.</p>
+      <div class="guarantee-badges">
+        <span class="g-badge">✓ Verified Experts</span>
+        <span class="g-badge">✓ Authentic Methods</span>
+        <span class="g-badge">✓ No AI Content</span>
+        <span class="g-badge">✓ Privacy Protected</span>
+        <span class="g-badge">✓ Fair Pricing</span>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="why-cta">
+      <h2>Ready to Begin Your Journey?</h2>
+      <p>Your cosmic blueprint is waiting. Order your personalised report today — starting at just ₹99.</p>
+      <div class="cta-buttons">
+        <a href="/pages/order" class="btn btn-primary">Order Your Report →</a>
+        <a href="/pages/about" class="btn btn-outline">Meet Our Team</a>
+      </div>
+    </div>
+
+    <footer class="footer">© Astro Aacharya — Guidance for spiritual reflection only.</footer>
+  </div>
+</body>
+</html>

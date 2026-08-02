@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Astro Aacharya Expert</title>
+    <link rel="stylesheet" href="/css/expert.css">
+</head>
+<body class="expert-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h1>Astro Aacharya Expert</h1>
+        </div>
+        <button class="nav-toggle" id="navToggle" aria-label="Menu">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="nav-menu" id="navMenu">
+            <a href="/expert/dashboard">Dashboard</a>
+            <a href="/expert/consultations">Consultations</a>
+            <a href="/expert/reports">Reports</a>
+            <a href="/expert/remedies">Remedies</a>
+            <a href="/expert/profile" class="active">Profile</a>
+            <a href="#" id="logoutBtn">Logout</a>
+        </div>
+    </nav>
+    
+    <main class="profile-content">
+        <h2>My Profile</h2>
+        
+        <div class="profile-sections">
+            <section class="personal-info">
+                <h3>Personal Information</h3>
+                <form id="profileForm">
+                    <div class="form-group">
+                        <label for="name">Name</label>
+                        <input type="text" id="name" name="name" disabled>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" disabled>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" name="phone">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="specialization">Specialization</label>
+                        <input type="text" id="specialization" name="specialization" disabled>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="experience">Experience (Years)</label>
+                        <input type="number" id="experience" name="experience">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="bio">Bio</label>
+                        <textarea id="bio" name="bio" rows="4"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Update Profile</button>
+                </form>
+            </section>
+            
+            <section class="account-security">
+                <h3>Account Security</h3>
+                <form id="passwordForm">
+                    <div class="form-group">
+                        <label for="currentPassword">Current Password</label>
+                        <input type="password" id="currentPassword" name="currentPassword">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="newPassword">New Password</label>
+                        <input type="password" id="newPassword" name="newPassword">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="confirmNewPassword">Confirm New Password</label>
+                        <input type="password" id="confirmNewPassword" name="confirmNewPassword">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Change Password</button>
+                </form>
+            </section>
+        </div>
+    </main>
+    
+    <script src="/js/expert-auth.js"></script>
+    <script src="/js/expert-api.js"></script>
+    <script>
+        // Load profile data
+        document.addEventListener('DOMContentLoaded', async () => {
+            const toggle = document.getElementById('navToggle');
+            if (toggle) toggle.addEventListener('click', function() {
+                this.classList.toggle('open');
+                document.getElementById('navMenu').classList.toggle('open');
+            });
+            await loadProfile();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "app": "Astro Aacharya",
+  "version": "1.0",
+  "description": "Reference numerology constants — primary logic in Python modules",
+  "master_numbers": [11, 22, 33],
+  "lo_shu_layout": [
+    [4, 9, 2],
+    [3, 5, 7],
+    [8, 1, 6]
+  ]
+}

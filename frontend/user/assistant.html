@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assistant - Astro Aacharya</title>
+    <link rel="stylesheet" href="../css/main.css">
+</head>
+<body class="assistant-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h1>Astro Aacharya</h1>
+        </div>
+        <button class="nav-toggle" id="navToggle" aria-label="Menu">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="nav-menu" id="navMenu">
+            <a href="/user/dashboard">Dashboard</a>
+            <a href="/user/reports">Reports</a>
+            <a href="/user/consultations">Consultations</a>
+            <a href="/user/assistant" class="active">Assistant</a>
+            <a href="/user/profile">Profile</a>
+            <a href="#" id="logoutBtn">Logout</a>
+        </div>
+    </nav>
+    
+    <main class="assistant-content">
+        <h2>Spiritual Intelligence Assistant</h2>
+        <p>Ask me anything about numerology, astrology, remedies, or the platform</p>
+        
+        <div class="assistant-container">
+            <div class="chat-history" id="chatHistory">
+                <div class="message assistant-message">
+                    <div class="message-content">
+                        <p>Hello! I'm your Astro Aacharya assistant. How can I help you today?</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chat-input">
+                <form id="assistantForm">
+                    <input type="text" id="query" name="query" placeholder="Ask a question..." required autocomplete="off">
+                    <button type="submit" class="btn btn-primary">Send</button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="suggested-questions">
+            <h3>Suggested Questions</h3>
+            <div class="suggestions">
+                <button class="suggestion-btn">What is my life path number?</button>
+                <button class="suggestion-btn">What does my zodiac sign mean?</button>
+                <button class="suggestion-btn">What remedies should I follow?</button>
+                <button class="suggestion-btn">How do I book a consultation?</button>
+            </div>
+        </div>
+    </main>
+    
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/assistant.js"></script>
+    <script>
+        document.getElementById('navToggle').addEventListener('click', function() {
+            this.classList.toggle('open');
+            document.getElementById('navMenu').classList.toggle('open');
+        });
+    </script>
+</body>
+</html>

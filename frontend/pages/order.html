@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Report — Astro Aacharya</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .report-type-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .report-type-card {
+      border: 2px solid #e8e0f0;
+      border-radius: 14px;
+      padding: 20px 16px;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.25s, box-shadow 0.25s, transform 0.2s;
+      background: #fff;
+      position: relative;
+    }
+    .report-type-card:hover {
+      border-color: var(--purple-light);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(75,0,130,0.12);
+    }
+    .report-type-card.selected {
+      border-color: var(--purple);
+      background: linear-gradient(135deg, #f5f0ff, #ede7f6);
+      box-shadow: 0 6px 20px rgba(75,0,130,0.18);
+    }
+    .report-type-card.selected::after {
+      content: "✓";
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      color: var(--purple);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .report-type-card .rt-icon { font-size: 2rem; margin-bottom: 8px; }
+    .report-type-card .rt-name {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      color: var(--purple);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .report-type-card .rt-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+    .report-type-card .rt-price {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--gold);
+      font-family: var(--font-display);
+    }
+    .report-type-card .rt-badge {
+      display: inline-block;
+      background: var(--purple);
+      color: #fff;
+      font-size: 0.65rem;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin-bottom: 6px;
+      letter-spacing: 0.05em;
+    }
+    .section-label {
+      font-weight: 600;
+      color: var(--purple-deep);
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+      display: block;
+    }
+    @media (max-width: 600px) {
+      .report-type-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="nav">
+      <a href="/" class="logo">✦ Astro <span>Aacharya</span></a>
+      <button class="nav-hamburger" id="navToggle" aria-label="Menu" onclick="document.getElementById('navLinks').classList.toggle('open')">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/">Home</a></li>
+        <li><a href="/pages/about">About Us</a></li>
+        <li><a href="/pages/why-us">Why Choose Us</a></li>
+        <li><a href="/pages/order">Get Report</a></li>
+        <li><a href="/pages/status">Track Report</a></li>
+      </ul>
+    </nav>
+
+    <section class="page-wrap">
+      <div class="form-card" style="max-width:700px">
+        <h2>Order Your Report</h2>
+        <p class="subtitle">Choose your report type, then enter your birth details</p>
+        <div id="alert" class="alert" style="display:none"></div>
+
+        <!-- Step 1: Report Type -->
+        <span class="section-label">Step 1 — Choose Report Type</span>
+        <div class="report-type-grid" id="reportTypeGrid">
+          <div class="report-type-card selected" data-type="numerology" onclick="selectType(this)">
+            <div class="rt-icon">🔢</div>
+            <div class="rt-name">Numerology</div>
+            <div class="rt-desc">Life Path, Lo Shu Grid, Remedies &amp; 5-Year Predictions</div>
+            <div class="rt-price">₹<span id="price_numerology">99</span></div>
+          </div>
+          <div class="report-type-card" data-type="astrology" onclick="selectType(this)">
+            <div class="rt-icon">⭐</div>
+            <div class="rt-name">Astrology</div>
+            <div class="rt-desc">Solar Sign, Moon Archetype, Rising Energy &amp; Cosmic Profile</div>
+            <div class="rt-price">₹<span id="price_astrology">99</span></div>
+          </div>
+          <div class="report-type-card" data-type="combined" onclick="selectType(this)">
+            <div class="rt-icon">✦</div>
+            <div class="rt-name">Combined</div>
+            <div class="rt-desc">Full Numerology + Astrology + Year-Wise Forecasts</div>
+            <div class="rt-price">₹<span id="price_combined">99</span></div>
+          </div>
+        </div>
+
+        <!-- Step 2: Birth Details -->
+        <span class="section-label">Step 2 — Enter Birth Details</span>
+        <form id="orderForm">
+          <div class="form-group">
+            <label for="full_name">Full Name *</label>
+            <input type="text" id="full_name" name="full_name" required placeholder="As per birth certificate" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input type="email" id="email" name="email" placeholder="optional@email.com" />
+            </div>
+            <div class="form-group">
+              <label for="phone">Phone</label>
+              <input type="tel" id="phone" name="phone" placeholder="+91..." />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="date_of_birth">Date of Birth *</label>
+              <input type="date" id="date_of_birth" name="date_of_birth" required />
+            </div>
+            <div class="form-group">
+              <label for="birth_time">Birth Time *</label>
+              <input type="time" id="birth_time" name="birth_time" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="birth_place">Birth Place *</label>
+            <div class="cs-wrap">
+              <input
+                type="text"
+                id="birth_place"
+                name="birth_place"
+                required
+                autocomplete="off"
+                placeholder="Type city name…"
+                aria-autocomplete="list"
+                aria-expanded="false"
+              />
+              <ul class="cs-list" role="listbox"></ul>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="language">Report Language *</label>
+            <select id="language" name="language" required style="width:100%;padding:14px 18px;border:2px solid #e8e0f0;border-radius:12px;font-family:inherit;font-size:1rem;background:#fff;color:var(--text-color)">
+              <option value="en" selected>English</option>
+              <option value="hi">Hindi (हिन्दी)</option>
+              <option value="mr">Marathi (मराठी)</option>
+            </select>
+            <p style="font-size:0.78rem;color:var(--text-muted);margin-top:6px">
+              Reports can be generated in English, हिंदी, or मराठी.
+            </p>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:12px">
+            Continue to Payment →
+          </button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/city-search.js"></script>
+  <script>
+    let selectedType = "numerology";
+
+    // Load prices and supported languages from backend
+    async function loadPricesAndLanguages() {
+      try {
+        const priceRes = await fetch("/api/payments/info");
+        const prices = await priceRes.json();
+        document.getElementById("price_combined").textContent = prices.amount;
+        document.getElementById("price_numerology").textContent = prices.amount_numerology;
+        document.getElementById("price_astrology").textContent = prices.amount_astrology;
+      } catch (e) { /* use defaults */ }
+
+      try {
+        const langRes = await fetch("/api/reports/languages");
+        if (langRes.ok) {
+          const languages = await langRes.json();
+          const languageSelect = document.getElementById("language");
+          if (languages.length) {
+            languageSelect.innerHTML = "";
+            languages.forEach((lang, index) => {
+              const option = document.createElement("option");
+              option.value = lang.code;
+              option.textContent = lang.native ? `${lang.name} (${lang.native})` : lang.name;
+              if (index === 0) option.selected = true;
+              languageSelect.appendChild(option);
+            });
+          }
+        }
+      } catch (e) {
+        /* keep static fallback options */
+      }
+    }
+    loadPricesAndLanguages();
+
+    function selectType(card) {
+      document.querySelectorAll(".report-type-card").forEach(c => c.classList.remove("selected"));
+      card.classList.add("selected");
+      selectedType = card.dataset.type;
+    }
+
+    document.getElementById("orderForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const alertEl = document.getElementById("alert");
+      alertEl.style.display = "none";
+
+      const payload = {
+        full_name: document.getElementById("full_name").value.trim(),
+        email: document.getElementById("email").value.trim() || null,
+        phone: document.getElementById("phone").value.trim() || null,
+        date_of_birth: document.getElementById("date_of_birth").value,
+        birth_time: document.getElementById("birth_time").value,
+        birth_place: document.getElementById("birth_place").value.trim(),
+        report_type: selectedType,
+        language: document.getElementById("language").value,
+      };
+
+      try {
+        const res = await fetch("/api/reports/create", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Failed to create report");
+        sessionStorage.setItem("report_code", data.report_code);
+        sessionStorage.setItem("report_type", selectedType);
+        sessionStorage.setItem("full_name", payload.full_name);
+        sessionStorage.setItem("report_language", payload.language);
+        window.location.href = "/pages/payment";
+      } catch (err) {
+        alertEl.className = "alert alert-error";
+        alertEl.style.display = "block";
+        alertEl.textContent = err.message;
+      }
+    });
+  </script>
+  <script src="/js/site.js"></script>
+</body>
+</html>

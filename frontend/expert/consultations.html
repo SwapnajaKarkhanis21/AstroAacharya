@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consultations - Astro Aacharya Expert</title>
+<link rel="stylesheet" href="/css/expert.css">
+<style>
+.page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:.8rem}
+.filter-row{display:flex;gap:.4rem;flex-wrap:wrap}
+.filter-btn{padding:.4rem .9rem;border-radius:20px;border:1px solid #e2e8f0;background:#fff;font-size:.82rem;cursor:pointer;transition:all .2s;color:#64748b}
+.filter-btn.active,.filter-btn:hover{background:#7c3aed;color:#fff;border-color:#7c3aed}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.8rem;margin-bottom:1.5rem}
+.stat-box{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:1rem;text-align:center}
+.stat-num{font-size:1.8rem;font-weight:700;color:#7c3aed}.stat-label{font-size:.8rem;color:#94a3b8;margin-top:.2rem}
+.consult-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:1.2rem;margin-bottom:1rem;transition:box-shadow .2s}
+.consult-card:hover{box-shadow:0 4px 16px rgba(124,58,237,.1)}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.8rem}
+.card-top h4{margin:0;font-size:1rem;color:#1e293b}
+.status-badge{padding:.22rem .75rem;border-radius:20px;font-size:.75rem;font-weight:600;white-space:nowrap}
+.s-payment_submitted{background:#dbeafe;color:#1e40af}
+.s-accepted{background:#d1fae5;color:#065f46}
+.s-completed{background:#e0e7ff;color:#3730a3}
+.s-declined{background:#fee2e2;color:#991b1b}
+.s-pending_payment{background:#fef3c7;color:#92400e}
+.s-cancelled{background:#f1f5f9;color:#475569}
+.card-grid{display:grid;grid-template-columns:1fr 1fr;gap:.4rem .8rem;font-size:.86rem;margin-bottom:.8rem}
+.card-grid span{color:#64748b}.card-grid strong{color:#1e293b}
+.user-note{background:#f8f4ff;border-left:3px solid #7c3aed;border-radius:0 6px 6px 0;padding:.6rem .8rem;font-size:.85rem;margin-bottom:.8rem;color:#1e293b}
+.action-row{display:flex;gap:.5rem;flex-wrap:wrap}
+.btn-accept{background:#059669;color:#fff;border:none;border-radius:8px;padding:.5rem 1.1rem;font-size:.85rem;font-weight:600;cursor:pointer}
+.btn-decline{background:#ef4444;color:#fff;border:none;border-radius:8px;padding:.5rem 1rem;font-size:.85rem;cursor:pointer}
+.btn-complete{background:#7c3aed;color:#fff;border:none;border-radius:8px;padding:.5rem 1.1rem;font-size:.85rem;font-weight:600;cursor:pointer}
+.btn-view{background:#f1f5f9;color:#475569;border:1px solid #e2e8f0;border-radius:8px;padding:.5rem 1rem;font-size:.85rem;cursor:pointer}
+.pay-proof{display:flex;align-items:center;gap:.5rem;font-size:.82rem;background:#f0fdf4;border-radius:6px;padding:.4rem .7rem;margin-bottom:.6rem;color:#065f46}
+.pay-proof a{color:#059669;font-weight:600}
+/* Modal */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center}
+.modal-content{background:#fff;border-radius:12px;padding:1.5rem;width:90%;max-width:480px;max-height:90vh;overflow-y:auto}
+.form-group{margin-bottom:.9rem}
+.form-group label{display:block;font-size:.85rem;color:#374151;margin-bottom:.3rem;font-weight:500}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:.55rem;border:1px solid #d1d5db;border-radius:6px;font-size:.9rem;box-sizing:border-box}
+@media (max-width: 768px) {
+  .form-group input,.form-group select,.form-group textarea{font-size:16px;min-height:44px;}
+  .card-grid{grid-template-columns:1fr;}
+  .btn-accept,.btn-decline,.btn-complete,.btn-view{min-height:44px;padding:.65rem 1rem;}
+}
+</style>
+</head>
+<body class="expert-page">
+<nav class="navbar">
+  <div class="nav-brand"><h1>Astro Aacharya Expert</h1></div>
+  <button class="nav-toggle" id="navToggle" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="nav-menu" id="navMenu">
+    <a href="/expert/dashboard">Dashboard</a>
+    <a href="/expert/consultations" class="active">Consultations</a>
+    <a href="/expert/profile">Profile</a>
+    <a href="#" id="logoutBtn">Logout</a>
+  </div>
+</nav>
+<main class="content" style="max-width:1000px;margin:0 auto;padding:1.5rem">
+  <div class="page-header">
+    <h2 style="margin:0">Consultation Requests</h2>
+    <div class="filter-row">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="payment_submitted">Awaiting Accept</button>
+      <button class="filter-btn" data-filter="accepted">Accepted</button>
+      <button class="filter-btn" data-filter="completed">Completed</button>
+      <button class="filter-btn" data-filter="declined">Declined</button>
+    </div>
+  </div>
+  <div class="stats-row" id="statsRow">
+    <div class="stat-box"><div class="stat-num" id="sTotal">—</div><div class="stat-label">Total</div></div>
+    <div class="stat-box"><div class="stat-num" id="sPending">—</div><div class="stat-label">Awaiting Action</div></div>
+    <div class="stat-box"><div class="stat-num" id="sAccepted">—</div><div class="stat-label">Accepted</div></div>
+    <div class="stat-box"><div class="stat-num" id="sCompleted">—</div><div class="stat-label">Completed</div></div>
+    <div class="stat-box"><div class="stat-num" id="sEarnings">—</div><div class="stat-label">Earnings (₹)</div></div>
+  </div>
+  <div id="consultsList"></div>
+</main>
+
+<!-- Respond Modal (Accept / Decline) -->
+<div id="respondModal" class="modal">
+  <div class="modal-content">
+    <h3 style="margin-top:0" id="respondTitle">Respond to Consultation</h3>
+    <input type="hidden" id="respondId">
+    <input type="hidden" id="respondAction">
+    <div id="respondUserInfo" style="background:#f8f4ff;border-radius:8px;padding:.8rem;margin-bottom:1rem;font-size:.88rem"></div>
+    <!-- Accept fields -->
+    <div id="acceptFields">
+      <div class="form-group">
+        <label>Confirm Date &amp; Time</label>
+        <input type="datetime-local" id="scheduledAt">
+        <small style="color:#94a3b8">Leave blank to use user's preferred date/time</small>
+      </div>
+      <div class="form-group">
+        <label>Message to User (optional)</label>
+        <textarea id="expertNoteAccept" rows="3" placeholder="e.g. Please be ready at the given time…"></textarea>
+      </div>
+    </div>
+    <!-- Decline fields -->
+    <div id="declineFields" style="display:none">
+      <div class="form-group">
+        <label>Reason for Declining</label>
+        <textarea id="declineReason" rows="3" placeholder="e.g. I am not available on this date…"></textarea>
+      </div>
+    </div>
+    <div style="display:flex;gap:.6rem;margin-top:1rem">
+      <button id="confirmRespond" class="btn-accept" style="flex:1;padding:.7rem">Confirm</button>
+      <button onclick="document.getElementById('respondModal').style.display='none'" class="btn-view" style="flex:.5;padding:.7rem">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/expert-auth.js"></script>
+<script>
+const BASE = '/api';
+function tok(){ return localStorage.getItem('expertToken')||''; }
+async function call(url, opts={}){
+  const h={'Content-Type':'application/json',...opts.headers};
+  if(tok()) h['Authorization']='Bearer '+tok();
+  const r=await fetch(BASE+url,{...opts,headers:h});
+  if(!r.ok){const e=await r.json();throw new Error(e.detail||'Error');}
+  return r.json();
+}
+
+let allConsults = [];
+let currentFilter = 'all';
+
+function statusLabel(s){
+  const m={payment_submitted:'Payment Submitted',accepted:'Accepted',completed:'Completed',
+    declined:'Declined',pending_payment:'Payment Pending',cancelled:'Cancelled'};
+  return m[s]||s;
+}
+function modeIcon(m){ return {online:'💻',call:'📞',chat:'💬'}[m]||'🔗'; }
+
+// Filters
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    renderConsults();
+  });
+});
+
+function updateStats(list){
+  document.getElementById('sTotal').textContent = list.length;
+  document.getElementById('sPending').textContent = list.filter(c=>c.status==='payment_submitted').length;
+  document.getElementById('sAccepted').textContent = list.filter(c=>c.status==='accepted').length;
+  document.getElementById('sCompleted').textContent = list.filter(c=>c.status==='completed').length;
+  const earn = list.filter(c=>c.status==='completed').reduce((a,c)=>a+c.fee,0);
+  document.getElementById('sEarnings').textContent = '₹'+earn.toLocaleString('en-IN');
+}
+
+function renderConsults(){
+  const el = document.getElementById('consultsList');
+  const filtered = currentFilter==='all' ? allConsults : allConsults.filter(c=>c.status===currentFilter);
+  if(!filtered.length){ el.innerHTML='<p style="color:#94a3b8;text-align:center;padding:2rem">No consultations in this category.</p>'; return; }
+  el.innerHTML = filtered.map(c=>`
+    <div class="consult-card">
+      <div class="card-top">
+        <h4>👤 ${c.user_name} <span style="color:#94a3b8;font-weight:400;font-size:.85rem">#${c.id}</span></h4>
+        <span class="status-badge s-${c.status}">${statusLabel(c.status)}</span>
+      </div>
+      ${c.payment_status==='submitted'||c.payment_status==='verified'?`
+        <div class="pay-proof">
+          💰 Payment screenshot uploaded
+          ${c.payment_screenshot?`— <a href="${c.payment_screenshot}" target="_blank">View Screenshot</a>`:''}
+          ${c.payment_txn_ref?`<span>| Ref: ${c.payment_txn_ref}</span>`:''}
+        </div>`:''}
+      <div class="card-grid">
+        <span>📅 Preferred Date</span><strong>${c.preferred_date} at ${c.preferred_time}</strong>
+        <span>${modeIcon(c.mode)} Mode</span><strong>${c.mode}</strong>
+        <span>⏱ Duration</span><strong>1 Hour</strong>
+        <span>💰 Fee</span><strong>₹${c.fee.toLocaleString('en-IN')}</strong>
+        ${c.report_code?`<span>📄 Report</span><strong>${c.report_code} (${c.report_type||''})</strong>`:''}
+        ${c.scheduled_at?`<span>✅ Scheduled</span><strong>${new Date(c.scheduled_at).toLocaleString('en-IN')}</strong>`:''}
+        ${c.user_phone?`<span>📱 Phone</span><strong>${c.user_phone}</strong>`:''}
+      </div>
+      ${c.user_notes?`<div class="user-note">💬 <strong>User's query:</strong> ${c.user_notes}</div>`:''}
+      ${c.rejection_reason?`<div style="background:#fef2f2;border-radius:6px;padding:.5rem .8rem;font-size:.84rem;margin-bottom:.6rem;color:#991b1b">❌ Declined: ${c.rejection_reason}</div>`:''}
+      <div class="action-row">
+        ${c.status==='payment_submitted'?`
+          <button class="btn-accept" onclick="openRespond(${c.id},'accept','${c.user_name.replace(/'/g,"\\'")}','${c.preferred_date}T${c.preferred_time}')">✅ Accept</button>
+          <button class="btn-decline" onclick="openRespond(${c.id},'decline','${c.user_name.replace(/'/g,"\\'")}','')">❌ Decline</button>
+        `:''}
+        ${c.status==='accepted'?`
+          <button class="btn-complete" onclick="markComplete(${c.id})">🏁 Mark Completed</button>
+        `:''}
+      </div>
+    </div>`).join('');
+}
+
+async function loadConsultations(){
+  const el = document.getElementById('consultsList');
+  el.innerHTML='<p style="color:#94a3b8">Loading…</p>';
+  try{
+    allConsults = await call('/consultations/incoming');
+    updateStats(allConsults);
+    renderConsults();
+  }catch(err){
+    el.innerHTML=`<p style="color:#ef4444">Failed to load: ${err.message}</p>`;
+  }
+}
+
+function openRespond(id, action, userName, defaultDt){
+  document.getElementById('respondId').value = id;
+  document.getElementById('respondAction').value = action;
+  document.getElementById('respondTitle').textContent = action==='accept'?'✅ Accept Consultation':'❌ Decline Consultation';
+  document.getElementById('respondUserInfo').innerHTML = `<strong>User:</strong> ${userName}<br><strong>Action:</strong> ${action==='accept'?'Accept & Confirm':'Decline'}`;
+  document.getElementById('acceptFields').style.display = action==='accept'?'block':'none';
+  document.getElementById('declineFields').style.display = action==='decline'?'block':'none';
+  if(action==='accept' && defaultDt){
+    try{ document.getElementById('scheduledAt').value = defaultDt; }catch(e){}
+  }
+  document.getElementById('confirmRespond').textContent = action==='accept'?'Confirm Acceptance':'Confirm Decline';
+  document.getElementById('confirmRespond').className = action==='accept'?'btn-accept':'btn-decline';
+  document.getElementById('respondModal').style.display='flex';
+}
+
+document.getElementById('confirmRespond').addEventListener('click', async()=>{
+  const id = parseInt(document.getElementById('respondId').value);
+  const action = document.getElementById('respondAction').value;
+  const body = { action };
+  if(action==='accept'){
+    const sd = document.getElementById('scheduledAt').value;
+    if(sd) body.scheduled_datetime = sd;
+    body.expert_notes = document.getElementById('expertNoteAccept').value.trim()||null;
+  } else {
+    body.rejection_reason = document.getElementById('declineReason').value.trim()||null;
+  }
+  try{
+    await call(`/consultations/${id}/respond`, {method:'POST', body:JSON.stringify(body)});
+    document.getElementById('respondModal').style.display='none';
+    alert(action==='accept'?'✅ Consultation accepted! User will be notified.':'Consultation declined.');
+    loadConsultations();
+  }catch(err){ alert('Failed: '+err.message); }
+});
+
+async function markComplete(id){
+  if(!confirm('Mark this consultation as completed?')) return;
+  try{
+    await call(`/consultations/${id}/complete`, {method:'POST'});
+    alert('✅ Marked as completed. Earnings updated.');
+    loadConsultations();
+  }catch(err){ alert('Failed: '+err.message); }
+}
+
+window.onclick=e=>{ if(e.target.classList.contains('modal')) e.target.style.display='none'; };
+
+document.addEventListener('DOMContentLoaded', ()=>{ 
+  const toggle = document.getElementById('navToggle');
+  if (toggle) toggle.addEventListener('click', function() {
+    this.classList.toggle('open');
+    document.getElementById('navMenu').classList.toggle('open');
+  });
+  requireExpertAuth(); loadConsultations(); });
+</script>
+</body>
+</html>

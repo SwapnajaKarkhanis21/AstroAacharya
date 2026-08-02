@@ -1,0 +1,54 @@
+﻿C:\Users\Lenovo\Desktop\astro_aacharya\.venv\Scripts\python.exe : Traceback (most recent call last):
+At C:\Users\Lenovo\AppData\Local\Temp\ps-script-10c3f698-3f0c-4442-8c14-2a54f1ed0028.ps1:102 char:1
++ C:\Users\Lenovo\Desktop\astro_aacharya\.venv\Scripts\python.exe C:\Us ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "C:\Users\Lenovo\Desktop\astro_aacharya\test_pdf_hi.py", line 107, in test
+    print(f"  OK \u2192 {out}")
+    ~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lenovo\AppData\Local\Python\pythoncore-3.14-64\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2192' in position 5: character maps to <undefined>
+Traceback (most recent call last):
+  File "C:\Users\Lenovo\Desktop\astro_aacharya\test_pdf_hi.py", line 107, in test
+    print(f"  OK \u2192 {out}")
+    ~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lenovo\AppData\Local\Python\pythoncore-3.14-64\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2192' in position 5: character maps to <undefined>
+Traceback (most recent call last):
+  File "C:\Users\Lenovo\Desktop\astro_aacharya\test_pdf_hi.py", line 107, in test
+    print(f"  OK \u2192 {out}")
+    ~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lenovo\AppData\Local\Python\pythoncore-3.14-64\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2192' in position 5: character maps to <undefined>
+Traceback (most recent call last):
+  File "C:\Users\Lenovo\Desktop\astro_aacharya\test_pdf_hi.py", line 107, in test
+    print(f"  OK \u2192 {out}")
+    ~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lenovo\AppData\Local\Python\pythoncore-3.14-64\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2192' in position 5: character maps to <undefined>
+Traceback (most recent call last):
+  File "C:\Users\Lenovo\Desktop\astro_aacharya\test_pdf_hi.py", line 107, in test
+    print(f"  OK \u2192 {out}")
+    ~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lenovo\AppData\Local\Python\pythoncore-3.14-64\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2192' in position 5: character maps to <undefined>
+=== Hindi ===
+  FAIL [hi/combined]: 'charmap' codec can't encode character '\u2192' in position 5: character maps to <undefined>
+  FAIL [hi/numerology]: 'charmap' codec can't encode character '\u2192' in position 5: character maps to <undefined>
+=== Marathi ===
+  FAIL [mr/combined]: 'charmap' codec can't encode character '\u2192' in position 5: character maps to <undefined>
+  FAIL [mr/numerology]: 'charmap' codec can't encode character '\u2192' in position 5: character maps to <undefined>
+=== English ===
+  FAIL [en/combined]: 'charmap' codec can't encode character '\u2192' in position 5: character maps to <undefined>

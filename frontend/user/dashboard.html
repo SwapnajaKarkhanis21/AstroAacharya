@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Astro Aacharya</title>
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body class="dashboard-page">
+    <nav class="navbar">
+        <div class="nav-brand"><h1>Astro Aacharya</h1></div>
+        <button class="nav-toggle" id="navToggle" aria-label="Menu">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="nav-menu" id="navMenu">
+            <a href="/user/dashboard" class="active">Dashboard</a>
+            <a href="/user/reports">Reports</a>
+            <a href="/user/consultations">Consultations</a>
+            <a href="/user/assistant">Assistant</a>
+            <a href="/user/profile">Profile</a>
+            <a href="#" id="logoutBtn">Logout</a>
+        </div>
+    </nav>
+    
+    <main class="dashboard-content">
+        <div class="welcome-section">
+            <h2>Welcome, <span id="userName">User</span></h2>
+            <p>Explore your spiritual journey with personalized reports and expert guidance</p>
+        </div>
+        
+        <div class="dashboard-cards">
+            <div class="card" onclick="window.location.href='/user/reports'">
+                <div class="card-icon">📊</div>
+                <h3>Numerology Report</h3>
+                <p>Discover your life path, destiny, and soul numbers</p>
+                <button class="btn btn-secondary">Generate Report</button>
+            </div>
+            
+            <div class="card" onclick="window.location.href='/user/reports'">
+                <div class="card-icon">🌟</div>
+                <h3>Astrology Report</h3>
+                <p>Explore your zodiac sign, planets, and predictions</p>
+                <button class="btn btn-secondary">Generate Report</button>
+            </div>
+            
+            <div class="card" onclick="window.location.href='/user/consultations'">
+                <div class="card-icon">👨‍🏫</div>
+                <h3>Expert Consultation</h3>
+                <p>Book a session with our expert astrologers</p>
+                <button class="btn btn-secondary">Book Now</button>
+            </div>
+            
+            <div class="card" onclick="window.location.href='/user/assistant'">
+                <div class="card-icon">🤖</div>
+                <h3>AI Assistant</h3>
+                <p>Get instant answers to your spiritual questions</p>
+                <button class="btn btn-secondary">Chat Now</button>
+            </div>
+        </div>
+        
+        <div class="dashboard-sections">
+            <section class="recent-reports">
+                <h3>Recent Reports</h3>
+                <div id="recentReports" class="report-list">
+                    <p class="empty-state">No reports generated yet</p>
+                </div>
+            </section>
+            
+            <section class="upcoming-consultations">
+                <h3>Upcoming Consultations</h3>
+                <div id="upcomingConsultations" class="consultation-list">
+                    <p class="empty-state">No upcoming consultations</p>
+                </div>
+            </section>
+        </div>
+    </main>
+    
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        // Hamburger nav toggle
+        document.getElementById('navToggle').addEventListener('click', function() {
+            this.classList.toggle('open');
+            document.getElementById('navMenu').classList.toggle('open');
+        });
+        // Load dashboard data
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadUserData();
+            await loadRecentReports();
+            await loadUpcomingConsultations();
+        });
+    </script>
+</body>
+</html>

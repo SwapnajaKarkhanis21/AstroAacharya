@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expert Consultations - Astro Aacharya</title>
+<link rel="stylesheet" href="/css/main.css">
+<style>
+/* ── Consultation portal styles ─────────────────────────── */
+.page-hero{background:linear-gradient(135deg,#1a0533 0%,#2d0a5e 100%);color:#fff;padding:2rem;border-radius:12px;margin-bottom:2rem;text-align:center}
+.page-hero h2{margin:0 0 .4rem;font-size:1.8rem}
+.page-hero p{margin:0;opacity:.85;font-size:1rem}
+.consultation-tabs{display:flex;gap:.5rem;margin-bottom:1.5rem;border-bottom:2px solid #e2e8f0}
+.tab-btn{background:none;border:none;padding:.7rem 1.4rem;font-size:.95rem;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;color:#64748b;transition:all .2s}
+.tab-btn.active{color:#7c3aed;border-color:#7c3aed;font-weight:600}
+.tab-content{display:none}.tab-content.active{display:block}
+/* Expert cards */
+.experts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.2rem}
+.expert-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:1.4rem;transition:transform .2s,box-shadow .2s}
+.expert-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(124,58,237,.12)}
+.expert-avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#a855f7);display:flex;align-items:center;justify-content:center;font-size:1.8rem;color:#fff;margin-bottom:1rem}
+.expert-card h3{margin:0 0 .3rem;font-size:1.1rem;color:#1e293b}
+.expert-role{display:inline-block;background:#f3e8ff;color:#7c3aed;border-radius:20px;padding:.2rem .8rem;font-size:.78rem;font-weight:600;margin-bottom:.5rem}
+.expert-bio{font-size:.88rem;color:#64748b;margin:.5rem 0;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.expert-meta{display:flex;gap:1rem;font-size:.82rem;color:#94a3b8;margin:.7rem 0}
+.expert-fee{font-size:1.1rem;font-weight:700;color:#059669;margin:.5rem 0}
+.btn-book{width:100%;padding:.7rem;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;border:none;border-radius:8px;font-size:.9rem;font-weight:600;cursor:pointer;transition:opacity .2s}
+.btn-book:hover{opacity:.9}
+/* My consultations list */
+.consult-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:1.2rem;margin-bottom:1rem}
+.consult-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.8rem}
+.status-badge{padding:.25rem .8rem;border-radius:20px;font-size:.78rem;font-weight:600}
+.status-pending_payment{background:#fef3c7;color:#92400e}
+.status-payment_submitted{background:#dbeafe;color:#1e40af}
+.status-accepted{background:#d1fae5;color:#065f46}
+.status-completed{background:#e0e7ff;color:#3730a3}
+.status-declined{background:#fee2e2;color:#991b1b}
+.status-cancelled{background:#f1f5f9;color:#475569}
+.consult-info{display:grid;grid-template-columns:1fr 1fr;gap:.5rem .8rem;font-size:.88rem;margin-bottom:.8rem}
+.consult-info span{color:#64748b}.consult-info strong{color:#1e293b}
+.btn-upload-pay{background:#059669;color:#fff;border:none;border-radius:8px;padding:.55rem 1.1rem;font-size:.85rem;font-weight:600;cursor:pointer}
+.btn-cancel{background:#ef4444;color:#fff;border:none;border-radius:8px;padding:.55rem 1rem;font-size:.85rem;cursor:pointer}
+</style>
+</head>
+<body class="consultations-page">
+<nav class="navbar">
+  <div class="nav-brand"><h1>Astro Aacharya</h1></div>
+  <button class="nav-toggle" id="navToggle" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="nav-menu" id="navMenu">
+    <a href="/user/dashboard">Dashboard</a>
+    <a href="/user/reports">Reports</a>
+    <a href="/user/consultations" class="active">Consultations</a>
+    <a href="/user/assistant">Assistant</a>
+    <a href="/user/profile">Profile</a>
+    <a href="#" id="logoutBtn">Logout</a>
+  </div>
+</nav>
+<main class="consultations-content" style="max-width:1100px;margin:0 auto;padding:1.5rem">
+  <div class="page-hero">
+    <h2>🔮 Expert Consultation Portal</h2>
+    <p>Book a 1-hour session with our certified astrologers &amp; numerologists — ₹1,000 per session</p>
+  </div>
+  <div class="consultation-tabs">
+    <button class="tab-btn active" data-tab="experts">Browse Experts</button>
+    <button class="tab-btn" data-tab="my">My Consultations</button>
+  </div>
+  <!-- Tab: Browse Experts -->
+  <div class="tab-content active" id="experts-tab">
+    <div id="expertsGrid" class="experts-grid">
+      <p class="empty-state" style="color:#94a3b8">Loading experts…</p>
+    </div>
+  </div>
+  <!-- Tab: My Consultations -->
+  <div class="tab-content" id="my-tab">
+    <div id="myConsultsList">
+      <p class="empty-state" style="color:#94a3b8">Loading your consultations…</p>
+    </div>
+  </div>
+</main>
+
+<!-- Booking Modal -->
+<div id="bookingModal" class="modal" style="display:none">
+  <div class="modal-content" style="max-width:520px">
+    <span class="close" id="closeBooking" style="float:right;font-size:1.4rem;cursor:pointer">&times;</span>
+    <h3 style="margin-top:0">Book Consultation</h3>
+    <div id="bookingExpertInfo" style="background:#f8f4ff;border-radius:8px;padding:.8rem;margin-bottom:1rem;font-size:.9rem"></div>
+    <form id="bookingForm">
+      <input type="hidden" id="bookExpertId">
+      <div class="form-group">
+        <label>Link a Report (optional)</label>
+        <select id="bookReportId" style="width:100%;padding:.5rem;border:1px solid #e2e8f0;border-radius:6px">
+          <option value="">— No report / general consultation —</option>
+        </select>
+        <small style="color:#94a3b8">Attach a report if you have doubts about it</small>
+      </div>
+      <div class="form-group">
+        <label>Preferred Date</label>
+        <input type="date" id="bookDate" required style="width:100%;padding:.5rem;border:1px solid #e2e8f0;border-radius:6px">
+      </div>
+      <div class="form-group">
+        <label>Preferred Time</label>
+        <input type="time" id="bookTime" required style="width:100%;padding:.5rem;border:1px solid #e2e8f0;border-radius:6px">
+      </div>
+      <div class="form-group">
+        <label>Mode</label>
+        <select id="bookMode" style="width:100%;padding:.5rem;border:1px solid #e2e8f0;border-radius:6px">
+          <option value="online">Online (Video)</option>
+          <option value="call">Phone Call</option>
+          <option value="chat">Chat</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Your Question / Doubt</label>
+        <textarea id="bookNotes" rows="3" placeholder="Describe what you want to discuss or your specific doubt…" style="width:100%;padding:.5rem;border:1px solid #e2e8f0;border-radius:6px;resize:vertical"></textarea>
+      </div>
+      <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:.8rem;margin-bottom:1rem;font-size:.88rem">
+        💰 <strong>Fee: ₹1,000</strong> for 1 hour — Pay via UPI after booking
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;padding:.75rem">Book &amp; Proceed to Payment</button>
+    </form>
+  </div>
+</div>
+
+<!-- Payment Modal -->
+<div id="paymentModal" class="modal" style="display:none">
+  <div class="modal-content" style="max-width:480px">
+    <span class="close" id="closePayment" style="float:right;font-size:1.4rem;cursor:pointer">&times;</span>
+    <h3 style="margin-top:0">💳 Complete Payment</h3>
+    <div id="paymentInfo" style="background:#fef9f0;border:1px solid #fed7aa;border-radius:8px;padding:1rem;margin-bottom:1rem;font-size:.9rem;line-height:1.7">
+    </div>
+    <form id="paymentForm" enctype="multipart/form-data">
+      <input type="hidden" id="payConsultId">
+      <div class="form-group">
+        <label>UPI Transaction Reference (optional)</label>
+        <input type="text" id="payTxnRef" placeholder="e.g. UPI/123456789" style="width:100%;padding:.5rem;border:1px solid #e2e8f0;border-radius:6px">
+      </div>
+      <div class="form-group">
+        <label>Upload Payment Screenshot <span style="color:#ef4444">*</span></label>
+        <input type="file" id="payScreenshot" accept=".png,.jpg,.jpeg,.webp,.pdf" required style="width:100%;padding:.4rem">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;padding:.75rem;background:#059669">Upload &amp; Confirm</button>
+    </form>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script>
+const BASE = '/api';
+function tok(){ return localStorage.getItem('token') || ''; }
+async function call(url, opts={}){
+  const h = {'Content-Type':'application/json', ...opts.headers};
+  if(tok()) h['Authorization'] = 'Bearer '+tok();
+  const r = await fetch(BASE+url, {...opts, headers:h});
+  if(!r.ok){ const e=await r.json(); throw new Error(e.detail||'Error'); }
+  return r.json();
+}
+
+// Tab switching
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab+'-tab').classList.add('active');
+    if(btn.dataset.tab==='my') loadMyConsultations();
+  });
+});
+
+// Modals
+document.getElementById('closeBooking').onclick=()=>document.getElementById('bookingModal').style.display='none';
+document.getElementById('closePayment').onclick=()=>document.getElementById('paymentModal').style.display='none';
+window.onclick=e=>{ if(e.target.classList.contains('modal')) e.target.style.display='none'; };
+
+function roleIcon(role){ return role==='astrologist'?'🌟':'🔢'; }
+function roleName(role){ return role==='astrologist'?'Astrologer':'Numerologist'; }
+function statusLabel(s){
+  const map={pending_payment:'Payment Pending',payment_submitted:'Payment Submitted',
+    accepted:'Accepted',completed:'Completed',declined:'Declined',cancelled:'Cancelled'};
+  return map[s]||s;
+}
+
+// Load experts grid
+async function loadExperts(){
+  const grid = document.getElementById('expertsGrid');
+  try{
+    const experts = await call('/consultations/experts');
+    if(!experts.length){ grid.innerHTML='<p style="color:#94a3b8">No experts available right now.</p>'; return; }
+    grid.innerHTML = experts.map(e=>`
+      <div class="expert-card">
+        <div class="expert-avatar">${roleIcon(e.role)}</div>
+        <h3>${e.full_name}</h3>
+        <span class="expert-role">${roleName(e.role)}</span>
+        ${e.specialization?`<div style="font-size:.82rem;color:#7c3aed;margin:.3rem 0">${e.specialization}</div>`:''}
+        <p class="expert-bio">${e.bio||'Certified spiritual expert with years of experience.'}</p>
+        <div class="expert-meta">
+          ${e.experience_years?`<span>📅 ${e.experience_years} yrs exp</span>`:''}
+          ${e.languages?`<span>🌐 ${e.languages}</span>`:''}
+          <span>✅ ${e.total_consultations} sessions</span>
+        </div>
+        <div class="expert-fee">₹${e.fee_per_hour.toLocaleString('en-IN')} / hour</div>
+        <button class="btn-book" onclick="openBookingModal(${e.id},'${e.full_name}','${e.role}','${(e.specialization||'').replace(/'/g,"\\'")}')">
+          Book Consultation
+        </button>
+      </div>`).join('');
+  }catch(err){
+    grid.innerHTML=`<p style="color:#ef4444">Failed to load experts: ${err.message}</p>`;
+  }
+}
+
+// Open booking modal
+async function openBookingModal(expertId, name, role, spec){
+  document.getElementById('bookExpertId').value = expertId;
+  document.getElementById('bookingExpertInfo').innerHTML=`
+    <strong>${roleIcon(role)} ${name}</strong> — ${roleName(role)}
+    ${spec?`<br><small>${spec}</small>`:''}`;
+  // Set min date to today
+  document.getElementById('bookDate').min = new Date().toISOString().split('T')[0];
+  // Load user's reports
+  try{
+    const reports = await call('/reports/my');
+    const sel = document.getElementById('bookReportId');
+    sel.innerHTML = '<option value="">— No report / general consultation —</option>';
+    (reports||[]).filter(r=>r.status==='ready'||r.status==='approved').forEach(r=>{
+      sel.innerHTML += `<option value="${r.id}">[${(r.report_type||'').toUpperCase()}] ${r.report_code} — ${r.created_at?r.created_at.slice(0,10):''}</option>`;
+    });
+  }catch(e){ /* ignore */ }
+  document.getElementById('bookingModal').style.display='flex';
+}
+
+// Submit booking
+document.getElementById('bookingForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const expertId = parseInt(document.getElementById('bookExpertId').value);
+  const reportId = document.getElementById('bookReportId').value;
+  const body = {
+    expert_id: expertId,
+    report_id: reportId ? parseInt(reportId) : null,
+    preferred_date: document.getElementById('bookDate').value,
+    preferred_time: document.getElementById('bookTime').value,
+    mode: document.getElementById('bookMode').value,
+    user_notes: document.getElementById('bookNotes').value.trim()||null,
+  };
+  try{
+    const res = await call('/consultations/book', {method:'POST', body:JSON.stringify(body)});
+    document.getElementById('bookingModal').style.display='none';
+    // Show payment modal
+    document.getElementById('payConsultId').value = res.consultation_id;
+    document.getElementById('paymentInfo').innerHTML=`
+      <div style="font-size:1.05rem;font-weight:700;color:#92400e;margin-bottom:.5rem">📲 Pay ₹1,000 via UPI</div>
+      <div>UPI ID: <strong style="color:#1e293b">${res.upi_id}</strong></div>
+      <div>Amount: <strong>₹1,000</strong></div>
+      <div>Note: <code>${res.payment_note}</code></div>
+      <div style="margin-top:.6rem;font-size:.83rem;color:#64748b">After paying, upload your payment screenshot below.</div>`;
+    document.getElementById('paymentModal').style.display='flex';
+  }catch(err){
+    alert('Booking failed: '+err.message);
+  }
+});
+
+// Submit payment
+document.getElementById('paymentForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const consultId = document.getElementById('payConsultId').value;
+  const file = document.getElementById('payScreenshot').files[0];
+  const txnRef = document.getElementById('payTxnRef').value.trim();
+  if(!file){ alert('Please select a payment screenshot'); return; }
+  const fd = new FormData();
+  fd.append('file', file);
+  fd.append('txn_ref', txnRef);
+  try{
+    const h = {};
+    if(tok()) h['Authorization']='Bearer '+tok();
+    const r = await fetch(`${BASE}/consultations/${consultId}/payment`, {method:'POST', headers:h, body:fd});
+    if(!r.ok){ const er=await r.json(); throw new Error(er.detail||'Upload failed'); }
+    const res = await r.json();
+    document.getElementById('paymentModal').style.display='none';
+    alert('✅ '+res.message);
+    document.querySelectorAll('.tab-btn')[1].click(); // switch to My tab
+  }catch(err){
+    alert('Payment upload failed: '+err.message);
+  }
+});
+
+// Load my consultations
+async function loadMyConsultations(){
+  const el = document.getElementById('myConsultsList');
+  el.innerHTML='<p style="color:#94a3b8">Loading…</p>';
+  try{
+    const list = await call('/consultations/my');
+    if(!list.length){ el.innerHTML='<p style="color:#94a3b8;text-align:center;padding:2rem">No consultations booked yet. Browse experts and book your first session!</p>'; return; }
+    el.innerHTML = list.map(c=>`
+      <div class="consult-card">
+        <div class="consult-card-header">
+          <div>
+            <strong style="font-size:1rem">${c.expert_name}</strong>
+            <span style="color:#94a3b8;font-size:.85rem;margin-left:.6rem">${roleName(c.expert_role)}</span>
+          </div>
+          <span class="status-badge status-${c.status}">${statusLabel(c.status)}</span>
+        </div>
+        <div class="consult-info">
+          <span>📅 Date</span><strong>${c.preferred_date} at ${c.preferred_time}</strong>
+          <span>⏱ Duration</span><strong>1 Hour</strong>
+          <span>📱 Mode</span><strong>${c.mode}</strong>
+          <span>💰 Fee</span><strong>₹${c.fee.toLocaleString('en-IN')}</strong>
+          ${c.report_code?`<span>📄 Report</span><strong>${c.report_code}</strong>`:''}
+          ${c.scheduled_at?`<span>✅ Confirmed for</span><strong>${new Date(c.scheduled_at).toLocaleString('en-IN')}</strong>`:''}
+        </div>
+        ${c.user_notes?`<div style="background:#f8f4ff;border-radius:6px;padding:.6rem;font-size:.86rem;margin-bottom:.6rem"><strong>Your query:</strong> ${c.user_notes}</div>`:''}
+        ${c.expert_notes?`<div style="background:#f0fdf4;border-radius:6px;padding:.6rem;font-size:.86rem;margin-bottom:.6rem"><strong>Expert note:</strong> ${c.expert_notes}</div>`:''}
+        ${c.rejection_reason?`<div style="background:#fef2f2;border-radius:6px;padding:.6rem;font-size:.86rem;margin-bottom:.6rem"><strong>Declined reason:</strong> ${c.rejection_reason}</div>`:''}
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          ${c.status==='pending_payment'?`<button class="btn-upload-pay" onclick="openPaymentModal(${c.id})">💳 Upload Payment</button>`:''}
+          ${['pending_payment','payment_submitted'].includes(c.status)?`<button class="btn-cancel" onclick="cancelConsult(${c.id})">Cancel</button>`:''}
+        </div>
+      </div>`).join('');
+  }catch(err){
+    el.innerHTML=`<p style="color:#ef4444">Failed to load: ${err.message}</p>`;
+  }
+}
+
+function openPaymentModal(consultId){
+  document.getElementById('payConsultId').value = consultId;
+  document.getElementById('paymentInfo').innerHTML=`
+    <div style="font-size:1.05rem;font-weight:700;color:#92400e;margin-bottom:.5rem">📲 Pay ₹1,000 via UPI</div>
+    <div>UPI ID: <strong style="color:#1e293b">${window._upiId||'astroaacharya@upi'}</strong></div>
+    <div>Amount: <strong>₹1,000</strong></div>
+    <div style="margin-top:.6rem;font-size:.83rem;color:#64748b">Upload your payment screenshot below.</div>`;
+  document.getElementById('paymentModal').style.display='flex';
+}
+
+async function cancelConsult(id){
+  if(!confirm('Cancel this consultation?')) return;
+  try{
+    await call(`/consultations/my/${id}`, {method:'DELETE'});
+    loadMyConsultations();
+  }catch(err){ alert('Cancel failed: '+err.message); }
+}
+
+// Preload UPI ID
+call('/payments/info').then(info=>{ window._upiId = info.upi_id; }).catch(()=>{});
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  const toggle = document.getElementById('navToggle');
+  if (toggle) toggle.addEventListener('click', function() {
+    this.classList.toggle('open');
+    document.getElementById('navMenu').classList.toggle('open');
+  });
+  loadExperts();
+});
+</script>
+</body>
+</html>

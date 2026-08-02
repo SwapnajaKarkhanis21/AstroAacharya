@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expert Dashboard - Astro Aacharya</title>
+    <link rel="stylesheet" href="/css/expert.css">
+</head>
+<body class="expert-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h1>Astro Aacharya Expert</h1>
+        </div>
+        <button class="nav-toggle" id="navToggle" aria-label="Menu">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="nav-menu" id="navMenu">
+            <a href="/expert/dashboard" class="active">Dashboard</a>
+            <a href="/expert/consultations">Consultations</a>
+            <a href="/expert/reports">Reports</a>
+            <a href="/expert/remedies">Remedies</a>
+            <a href="/expert/profile">Profile</a>
+            <a href="#" id="logoutBtn">Logout</a>
+        </div>
+    </nav>
+    
+    <main class="dashboard-content">
+        <h2>Expert Dashboard</h2>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">📅</div>
+                <div class="stat-info">
+                    <h3>Total Consultations</h3>
+                    <p class="stat-value" id="totalConsultations">0</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">⏳</div>
+                <div class="stat-info">
+                    <h3>Pending</h3>
+                    <p class="stat-value" id="pendingConsultations">0</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-info">
+                    <h3>Completed</h3>
+                    <p class="stat-value" id="completedConsultations">0</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-info">
+                    <h3>In Progress</h3>
+                    <p class="stat-value" id="inProgressConsultations">0</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="dashboard-sections">
+            <section class="upcoming-consultations">
+                <h3>Upcoming Consultations</h3>
+                <div id="upcomingConsultations" class="consultation-list">
+                    <p class="empty-state">Loading upcoming consultations...</p>
+                </div>
+            </section>
+            
+            <section class="recent-activity">
+                <h3>Recent Activity</h3>
+                <div id="recentActivity" class="activity-list">
+                    <p class="empty-state">Loading recent activity...</p>
+                </div>
+            </section>
+        </div>
+    </main>
+    
+    <script src="/js/expert-auth.js"></script>
+    <script src="/js/expert-api.js"></script>
+    <script>
+        // Load dashboard data
+        document.addEventListener('DOMContentLoaded', async () => {
+            const toggle = document.getElementById('navToggle');
+            if (toggle) toggle.addEventListener('click', function() {
+                this.classList.toggle('open');
+                document.getElementById('navMenu').classList.toggle('open');
+            });
+            await loadDashboardStats();
+            await loadUpcomingConsultations();
+            await loadRecentActivity();
+        });
+    </script>
+</body>
+</html>

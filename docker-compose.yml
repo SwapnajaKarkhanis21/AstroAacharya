@@ -1,0 +1,107 @@
+version: '3.8'
+
+services:
+
+  # ── PostgreSQL ─────────────────────────────────────────────────────────────
+  db:
+    image: postgres:15-alpine
+    container_name: astro_aacharya_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres          # ← change in production
+      POSTGRES_DB: astro_aacharya
+      # Tune Postgres for small-to-mid VPS (2 vCPU / 2–4 GB RAM)
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8"
+    command: >
+      postgres
+        -c max_connections=100
+        -c shared_buffers=256MB
+        -c effective_cache_size=768MB
+        -c work_mem=4MB
+        -c maintenance_work_mem=64MB
+        -c checkpoint_completion_target=0.9
+        -c wal_buffers=16MB
+        -c default_statistics_target=100
+        -c random_page_cost=1.1
+        -c log_min_duration_statement=1000
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"             # bind to localhost only — not exposed publicly
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  # ── Web app ────────────────────────────────────────────────────────────────
+  web:
+    build: .
+    container_name: astro_aacharya_web
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql+psycopg2://postgres:postgres@db:5432/astro_aacharya
+      - APP_NAME=Astro Aacharya
+      - DEBUG=false
+      - HOST=0.0.0.0
+      - PORT=8000
+
+      # ── Worker count ───────────────────────────────────────────────────────
+      # Set to (2 × vCPUs) + 1 for your server.
+      # 2-core VPS → WORKERS=5   |   1-core VPS → WORKERS=3
+      - WORKERS=4
+
+      # ── App settings ───────────────────────────────────────────────────────
+      - UPI_ID=astroaacharya@upi
+      - PAYMENT_AMOUNT=99
+      - PAYMENT_AMOUNT_NUMEROLOGY=99
+      - PAYMENT_AMOUNT_ASTROLOGY=99
+      - PAYMENT_AMOUNT_COMBINED=149
+      - ADMIN_PASSWORD=astroadmin2026      # ← change in production
+      - JWT_SECRET=astro_aacharya_jwt_secret_change_me_in_production  # ← MUST change
+      - JWT_ALGORITHM=HS256
+      - JWT_EXPIRE_HOURS=12
+      # ── Admin IP whitelist (comma-separated IPs or CIDR) ───────────────────
+      # Leave blank to allow all IPs (only safe on local dev).
+      # In production set this to your own static IP, e.g.:
+      #   - ADMIN_ALLOWED_IPS=203.0.113.42
+      #   - ADMIN_ALLOWED_IPS=203.0.113.42,10.0.0.0/8
+      - ADMIN_ALLOWED_IPS=
+
+    volumes:
+      - ./backend/app/uploads:/app/backend/app/uploads
+      - ./backend/app/reports_storage:/app/backend/app/reports_storage
+      - ./datasets:/app/datasets
+      # Named volume for generated PDFs — survives container rebuilds
+      - report_files:/app/backend/reports
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\""]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+    restart: unless-stopped
+
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 1G
+
+volumes:
+  postgres_data:
+  report_files:

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payments - Astro Aacharya Admin</title>
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="admin-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h1>Astro Aacharya Admin</h1>
+        </div>
+        <button class="nav-toggle" id="navToggle" aria-label="Menu">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="nav-menu" id="navMenu">
+            <a href="/admin/dashboard">Dashboard</a>
+            <a href="/admin/users">Users</a>
+            <a href="/admin/reports">Reports</a>
+            <a href="/admin/experts">Experts</a>
+            <a href="/admin/payments" class="active">Payments</a>
+            <a href="/admin/datasets">Datasets</a>
+            <a href="/admin/translations">Translations</a>
+            <a href="/admin/analytics">Analytics</a>
+            <a href="#" id="logoutBtn">Logout</a>
+        </div>
+    </nav>
+    
+    <main class="content">
+        <div class="page-header">
+            <h2>Payments Management</h2>
+            <div class="page-actions">
+                <button class="btn btn-secondary" onclick="showTab('pending')">Pending</button>
+                <button class="btn btn-secondary" onclick="showTab('all')">All Payments</button>
+            </div>
+        </div>
+        
+        <div class="tab-content active" id="pending-tab">
+            <h3>Pending Verifications</h3>
+            <div id="pendingPayments" class="payments-list">
+                <p class="empty-state">Loading pending payments...</p>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="all-tab">
+            <h3>All Payments</h3>
+            <div class="data-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="paymentsTableBody">
+                        <tr>
+                            <td colspan="7" class="empty-state">Loading payments...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Verification Modal -->
+    <div id="verificationModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3>Verify Payment</h3>
+            <div id="paymentDetails"></div>
+            <form id="verificationForm">
+                <input type="hidden" id="paymentId" name="paymentId">
+                
+                <div class="form-group">
+                    <label>Decision</label>
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" name="verified" value="true" required>
+                            Verify
+                        </label>
+                        <label>
+                            <input type="radio" name="verified" value="false">
+                            Reject
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="notes">Notes</label>
+                    <textarea id="notes" name="notes" rows="3"></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Submit</button>
+            </form>
+        </div>
+    </div>
+    
+    <script src="/js/admin-auth.js"></script>
+    <script src="/js/admin-api.js"></script>
+    <script>
+        // Load payments
+        document.addEventListener('DOMContentLoaded', async () => {
+            const toggle = document.getElementById('navToggle');
+            if (toggle) toggle.addEventListener('click', function() {
+                this.classList.toggle('open');
+                document.getElementById('navMenu').classList.toggle('open');
+            });
+            await loadPendingPayments();
+            await loadAllPayments(1);
+        });
+        
+        function showTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.getElementById(`${tab}-tab`).classList.add('active');
+        }
+    </script>
+</body>
+</html>

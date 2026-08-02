@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Report Status — Astro Aacharya</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="container">
+    <nav class="nav">
+      <a href="/" class="logo">✦ Astro <span>Aacharya</span></a>
+      <button class="nav-hamburger" aria-label="Menu"
+        onclick="document.getElementById('navLinks').classList.toggle('open')">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/">Home</a></li>
+        <li><a href="/pages/about">About Us</a></li>
+        <li><a href="/pages/why-us">Why Choose Us</a></li>
+        <li><a href="/pages/order">Get Report</a></li>
+        <li><a href="/pages/status">Track Report</a></li>
+      </ul>
+    </nav>
+
+    <section class="page-wrap">
+      <div class="form-card status-card">
+        <h2>Report Status</h2>
+        <p class="subtitle">Enter your report code to track progress and download</p>
+
+        <form id="statusForm" style="display:flex;gap:12px;margin-bottom:24px">
+          <input type="text" id="report_code" placeholder="e.g. AAXXXXXXXX" required
+            style="flex:1;padding:14px;border:2px solid #e8e0f0;border-radius:12px;font-size:1rem" />
+          <button type="submit" class="btn btn-primary">Check</button>
+        </form>
+
+        <div id="result" style="display:none">
+          <div class="alert alert-info" id="statusMessage"></div>
+          <p><strong>Name:</strong> <span id="userName"></span></p>
+          <p><strong>Status:</strong> <span id="statusLabel"></span></p>
+          <p><strong>Language:</strong> <span id="reportLanguage"></span></p>
+
+          <ul class="timeline" id="timeline">
+            <li data-step="pending_payment">Payment Pending</li>
+            <li data-step="payment_submitted">Payment Submitted</li>
+            <li data-step="approved">Approved</li>
+            <li data-step="generating">Generating PDF</li>
+            <li data-step="ready">Ready to Download</li>
+          </ul>
+
+          <a id="downloadBtn" class="btn btn-primary" style="display:none;width:100%;justify-content:center;margin-top:20px" href="#">
+            Download Premium PDF
+          </a>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script src="/js/app.js"></script>
+  <script>
+    const steps = ["pending_payment", "payment_submitted", "approved", "generating", "ready"];
+
+    async function checkStatus(code) {
+      const res = await fetch(`/api/reports/status/${encodeURIComponent(code)}`);
+      if (!res.ok) throw new Error("Report not found");
+      return res.json();
+    }
+
+    function updateTimeline(current) {
+      const items = document.querySelectorAll("#timeline li");
+      const idx = steps.indexOf(current);
+      items.forEach((li, i) => {
+        li.classList.remove("active", "done");
+        if (i < idx) li.classList.add("done");
+        else if (i === idx) li.classList.add("active");
+      });
+      if (current === "rejected") {
+        document.getElementById("statusMessage").className = "alert alert-error";
+      }
+    }
+
+    async function showStatus(code) {
+      const data = await checkStatus(code);
+      document.getElementById("result").style.display = "block";
+      document.getElementById("userName").textContent = data.full_name;
+      document.getElementById("statusLabel").textContent = data.status.replace(/_/g, " ").toUpperCase();
+      document.getElementById("statusMessage").textContent = data.message;
+      
+      const langNames = {
+        en: "English",
+        hi: "Hindi (हिन्दी)",
+        mr: "Marathi (मराठी)",
+        bn: "Bengali (বাংলা)",
+        ta: "Tamil (தமிழ்)",
+        te: "Telugu (తెలుగు)",
+        gu: "Gujarati (ગુજરાતી)",
+        kn: "Kannada (ಕನ್ನಡ)",
+        ml: "Malayalam (മലയാളം)",
+        pa: "Punjabi (ਪੰਜਾਬੀ)",
+        or: "Odia (ଓଡ଼ିଆ)"
+      };
+      document.getElementById("reportLanguage").textContent = langNames[data.language] || data.language || "English";
+      
+      updateTimeline(data.status);
+
+      const dl = document.getElementById("downloadBtn");
+      if (data.status === "ready" && data.pdf_url) {
+        dl.style.display = "inline-flex";
+        dl.href = `/api/reports/download/${data.report_code}`;
+      } else {
+        dl.style.display = "none";
+      }
+    }
+
+    document.getElementById("statusForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = document.getElementById("report_code").value.trim().toUpperCase();
+      try {
+        await showStatus(code);
+        sessionStorage.setItem("report_code", code);
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+  const saved = sessionStorage.getItem("report_code");
+  if (saved) {
+    document.getElementById("report_code").value = saved;
+    showStatus(saved).catch(() => {});
+  }
+
+  // Auto-refresh every 15s only when a report is actively being tracked
+  setInterval(() => {
+    const code = document.getElementById("report_code").value.trim();
+    const resultVisible = document.getElementById("result").style.display !== "none";
+    if (code && resultVisible) showStatus(code).catch(() => {});
+  }, 15000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expert Dashboard — Astro Aacharya</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .ep-layout { display: flex; gap: 0; min-height: calc(100vh - 80px); }
+    .ep-sidebar { width: 240px; flex-shrink: 0; background: rgba(45,27,78,0.95); border-radius: 16px; padding: 24px 0; margin-right: 24px; }
+    .ep-sidebar .expert-info { padding: 0 20px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 12px; }
+    .ep-sidebar .expert-avatar { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg,var(--gold),#b8860b); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 10px; overflow: hidden; }
+    .ep-sidebar .expert-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .ep-sidebar .expert-name { color: #fff; font-weight: 600; font-size: 0.95rem; }
+    .ep-sidebar .expert-role { color: var(--gold); font-size: 0.78rem; margin-top: 2px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 11px 20px; color: rgba(255,255,255,0.7); cursor: pointer; font-size: 0.88rem; font-weight: 500; transition: all 0.2s; border-left: 3px solid transparent; }
+    .nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .nav-item.active { background: rgba(212,175,55,0.15); color: var(--gold); border-left-color: var(--gold); }
+    .nav-item .nav-icon { font-size: 1.1rem; width: 22px; text-align: center; }
+    .nav-badge { margin-left: auto; background: var(--gold); color: var(--purple-deep); border-radius: 10px; padding: 1px 7px; font-size: 0.72rem; font-weight: 700; }
+    .ep-main { flex: 1; min-width: 0; }
+    .ep-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+    .ep-topbar h1 { font-family: var(--font-display); color: var(--cream); font-size: 1.8rem; }
+    .logout-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.25); color: rgba(255,255,255,0.8); padding: 8px 18px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-family: var(--font-body); transition: all 0.2s; }
+    .logout-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+    .stat-card { background: var(--cream); border-radius: 14px; padding: 18px 20px; text-align: center; box-shadow: 0 4px 16px rgba(45,27,78,0.12); }
+    .stat-num { font-family: var(--font-display); font-size: 2rem; color: var(--purple); font-weight: 700; line-height: 1; }
+    .stat-label { color: var(--text-muted); font-size: 0.78rem; margin-top: 4px; }
+    .panel { background: var(--cream); border-radius: 16px; padding: 24px; box-shadow: 0 8px 32px rgba(45,27,78,0.12); margin-bottom: 20px; }
+    .panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
+    .panel-title { font-family: var(--font-display); color: var(--purple); font-size: 1.3rem; }
+    .filter-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .filter-btn { padding: 7px 16px; border: 2px solid #e8e0f0; border-radius: 8px; background: #fff; cursor: pointer; font-size: 0.82rem; font-weight: 600; color: var(--text-muted); transition: all 0.2s; }
+    .filter-btn.active { background: var(--purple); color: #fff; border-color: var(--purple); }
+    .search-input { width: 100%; padding: 10px 16px; border: 2px solid #e8e0f0; border-radius: 10px; font-family: var(--font-body); font-size: 0.9rem; margin-bottom: 14px; }
+    .search-input:focus { outline: none; border-color: var(--purple); }
+    .status-pill { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.73rem; font-weight: 600; }
+    .s-ready { background: #e8f5e9; color: #2e7d32; }
+    .s-pending { background: #fff3e0; color: #e65100; }
+    .s-approved { background: #e3f2fd; color: #1565c0; }
+    .s-rejected { background: #ffebee; color: #c62828; }
+    .s-reviewing { background: #f3e5f5; color: #6a1b9a; }
+    .s-scheduled { background: #e8f5e9; color: #2e7d32; }
+    .s-completed { background: #e3f2fd; color: #1565c0; }
+    .s-cancelled { background: #ffebee; color: #c62828; }
+    .type-pill { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 0.72rem; font-weight: 600; background: #ede7f6; color: var(--purple); }
+    .empty-state { text-align: center; padding: 48px 20px; color: var(--text-muted); }
+    .empty-state .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+    @media (max-width: 900px) {
+      .ep-layout { flex-direction: column; }
+      .ep-sidebar { width: 100%; border-radius: 12px; padding: 12px 0; margin-right: 0; margin-bottom: 16px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .search-input { font-size: 16px; }
+      .earnings-stats { grid-template-columns: 1fr !important; }
+      .detail-grid { grid-template-columns: 1fr !important; }
+      /* Sidebar collapsible on mobile */
+      .ep-sidebar-toggle {
+        display: flex;
+        width: 100%;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 20px;
+        background: none;
+        border: none;
+        color: var(--gold);
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .ep-sidebar nav { display: none; }
+      .ep-sidebar.nav-open nav { display: block; }
+    }
+    @media (min-width: 601px) {
+      .ep-sidebar-toggle { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" style="padding-top:20px;padding-bottom:60px">
+    <div class="ep-topbar">
+      <div style="display:flex;align-items:center;gap:14px">
+        <a href="/" class="logo" style="font-size:1.4rem">✦ Astro <span>Aacharya</span></a>
+        <span id="expertBadge" style="background:linear-gradient(135deg,var(--purple),var(--purple-light));color:#fff;padding:5px 14px;border-radius:16px;font-size:0.82rem;font-weight:600"></span>
+      </div>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="ep-layout">
+      <!-- Sidebar -->
+      <aside class="ep-sidebar">
+        <div class="expert-info">
+          <div class="expert-avatar" id="sidebarAvatar">🔭</div>
+          <div class="expert-name" id="sidebarName">Loading...</div>
+          <div class="expert-role" id="sidebarRole"></div>
+        </div>
+        <nav>
+          <div class="nav-item active" onclick="showTab('overview', this)"><span class="nav-icon">🏠</span> Overview</div>
+          <div class="nav-item" onclick="showTab('pending', this)"><span class="nav-icon">⏳</span> Pending Reports <span class="nav-badge" id="badgePending">0</span></div>
+          <div class="nav-item" onclick="showTab('completed', this)"><span class="nav-icon">✅</span> Completed Reports</div>
+          <div class="nav-item" onclick="showTab('all-reports', this)"><span class="nav-icon">📋</span> All Reports</div>
+          <div class="nav-item" onclick="showTab('users', this)"><span class="nav-icon">👥</span> Assigned Users</div>
+          <div class="nav-item" onclick="showTab('consultations', this)"><span class="nav-icon">📅</span> Consultations</div>
+          <div class="nav-item" onclick="showTab('notes', this)"><span class="nav-icon">📝</span> Messages/Notes</div>
+          <div class="nav-item" onclick="showTab('earnings', this)"><span class="nav-icon">💰</span> Earnings</div>
+          <div class="nav-item" onclick="showTab('profile', this)"><span class="nav-icon">👤</span> Profile</div>
+        </nav>
+      </aside>
+
+      <!-- Main content -->
+      <main class="ep-main">
+
+        <!-- OVERVIEW TAB -->
+        <div class="tab-section active" id="tab-overview">
+          <div class="stats-grid" id="statsGrid">
+            <div class="stat-card"><div class="stat-num" id="stTotal">—</div><div class="stat-label">Total Reports</div></div>
+            <div class="stat-card"><div class="stat-num" id="stPending">—</div><div class="stat-label">Pending Review</div></div>
+            <div class="stat-card"><div class="stat-num" id="stAssigned">—</div><div class="stat-label">Assigned to Me</div></div>
+            <div class="stat-card"><div class="stat-num" id="stConsults">—</div><div class="stat-label">Consultations</div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">Recent Reports</span>
+              <button class="btn btn-outline" style="padding:7px 16px;font-size:0.82rem" onclick="loadReports()">↻ Refresh</button>
+            </div>
+            <div id="overviewReports"><p style="color:var(--text-muted);text-align:center;padding:32px">Loading...</p></div>
+          </div>
+        </div>
+
+        <!-- PENDING REPORTS TAB -->
+        <div class="tab-section" id="tab-pending">
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">⏳ Pending Reports</span>
+              <button class="btn btn-outline" style="padding:7px 16px;font-size:0.82rem" onclick="loadReports()">↻ Refresh</button>
+            </div>
+            <input class="search-input" id="searchPending" placeholder="Search by name or code..." oninput="renderPending()" />
+            <div id="pendingList"></div>
+          </div>
+        </div>
+
+        <!-- COMPLETED REPORTS TAB -->
+        <div class="tab-section" id="tab-completed">
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">✅ Completed Reports</span>
+            </div>
+            <input class="search-input" id="searchCompleted" placeholder="Search by name or code..." oninput="renderCompleted()" />
+            <div id="completedList"></div>
+          </div>
+        </div>
+
+        <!-- ALL REPORTS TAB -->
+        <div class="tab-section" id="tab-all-reports">
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">📋 All Reports</span>
+            </div>
+            <input class="search-input" id="searchAll" placeholder="Search by name, code, or status..." oninput="renderAll()" />
+            <div class="filter-bar">
+              <button class="filter-btn active" onclick="setAllFilter('all', this)">All</button>
+              <button class="filter-btn" onclick="setAllFilter('ready', this)">Ready</button>
+              <button class="filter-btn" onclick="setAllFilter('pending', this)">Pending</button>
+              <button class="filter-btn" onclick="setAllFilter('expert_approved', this)">Approved</button>
+              <button class="filter-btn" onclick="setAllFilter('expert_rejected', this)">Rejected</button>
+            </div>
+            <div id="allReportsList"></div>
+          </div>
+        </div>
+
+        <!-- ASSIGNED USERS TAB -->
+        <div class="tab-section" id="tab-users">
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">👥 Assigned Users</span>
+            </div>
+            <input class="search-input" id="searchUsers" placeholder="Search by name or email..." oninput="renderUsers()" />
+            <div id="usersList"></div>
+          </div>
+        </div>
+
+        <!-- CONSULTATIONS TAB -->
+        <div class="tab-section" id="tab-consultations">
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">📅 Consultations</span>
+              <button class="btn btn-primary" style="padding:8px 18px;font-size:0.85rem" onclick="openNewConsultModal()">+ New</button>
+            </div>
+            <div class="filter-bar">
+              <button class="filter-btn active" onclick="setConsultFilter('all', this)">All</button>
+              <button class="filter-btn" onclick="setConsultFilter('scheduled', this)">Scheduled</button>
+              <button class="filter-btn" onclick="setConsultFilter('completed', this)">Completed</button>
+              <button class="filter-btn" onclick="setConsultFilter('cancelled', this)">Cancelled</button>
+            </div>
+            <div id="consultationsList"></div>
+          </div>
+        </div>
+
+        <!-- NOTES TAB -->
+        <div class="tab-section" id="tab-notes">
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">📝 All Notes &amp; Messages</span>
+            </div>
+            <div class="filter-bar">
+              <button class="filter-btn active" onclick="setNotesFilter('all', this)">All</button>
+              <button class="filter-btn" onclick="setNotesFilter('general', this)">General</button>
+              <button class="filter-btn" onclick="setNotesFilter('remedy', this)">Remedies</button>
+              <button class="filter-btn" onclick="setNotesFilter('yearly_guidance', this)">Yearly Guidance</button>
+            </div>
+            <div id="notesList"></div>
+          </div>
+        </div>
+
+        <!-- EARNINGS TAB -->
+        <div class="tab-section" id="tab-earnings">
+          <div class="panel">
+            <div class="panel-header"><span class="panel-title">💰 Earnings Overview</span></div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px" class="earnings-stats">
+              <div class="stat-card"><div class="stat-num" id="earnTotal" style="color:#2e7d32">₹—</div><div class="stat-label">Total Earnings</div></div>
+              <div class="stat-card"><div class="stat-num" id="earnConsults">—</div><div class="stat-label">Completed Sessions</div></div>
+              <div class="stat-card"><div class="stat-num" id="earnScheduled">—</div><div class="stat-label">Upcoming Sessions</div></div>
+            </div>
+            <div style="background:#f9f5ff;border-radius:12px;padding:20px;text-align:center;color:var(--text-muted)">
+              <div style="font-size:2rem;margin-bottom:8px">🚧</div>
+              <strong>Detailed earnings analytics coming soon.</strong><br/>
+              Track per-consultation fees, monthly summaries, and payout history.
+            </div>
+          </div>
+        </div>
+
+        <!-- PROFILE TAB -->
+        <div class="tab-section" id="tab-profile">
+          <div class="panel">
+            <div class="panel-header"><span class="panel-title">👤 My Profile</span></div>
+            <div id="profileContent"><p style="color:var(--text-muted);text-align:center;padding:32px">Loading...</p></div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Report Detail Modal -->
+  <div id="reportModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:1000;align-items:center;justify-content:center;overflow-y:auto;padding:20px">
+    <div style="background:var(--cream);border-radius:16px;padding:32px;max-width:680px;width:100%;position:relative;margin:auto">
+      <button onclick="closeModal('reportModal')" style="position:absolute;top:14px;right:18px;background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--text-muted)">✕</button>
+      <div id="reportModalContent"></div>
+    </div>
+  </div>
+
+  <!-- New Consultation Modal -->
+  <div id="consultModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:1000;align-items:center;justify-content:center;padding:20px">
+    <div style="background:var(--cream);border-radius:16px;padding:32px;max-width:480px;width:100%;position:relative">
+      <button onclick="closeModal('consultModal')" style="position:absolute;top:14px;right:18px;background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--text-muted)">✕</button>
+      <h3 style="font-family:var(--font-display);color:var(--purple);font-size:1.4rem;margin-bottom:20px">New Consultation</h3>
+      <div id="consultAlert" class="alert" style="display:none"></div>
+      <form id="consultForm">
+        <div class="form-group">
+          <label>Report Code *</label>
+          <input type="text" id="cReportCode" required placeholder="e.g. AAXXXXXXXX" style="width:100%;padding:12px 16px;border:2px solid #e8e0f0;border-radius:10px;font-family:inherit" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date &amp; Time *</label>
+            <input type="datetime-local" id="cDate" required style="width:100%;padding:12px 16px;border:2px solid #e8e0f0;border-radius:10px;font-family:inherit" />
+          </div>
+          <div class="form-group">
+            <label>Duration (min)</label>
+            <input type="number" id="cDuration" value="30" min="15" style="width:100%;padding:12px 16px;border:2px solid #e8e0f0;border-radius:10px;font-family:inherit" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Mode</label>
+            <select id="cMode" style="width:100%;padding:12px 16px;border:2px solid #e8e0f0;border-radius:10px;font-family:inherit">
+              <option value="online">Online</option>
+              <option value="phone">Phone</option>
+              <option value="offline">In-Person</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Fee (₹)</label>
+            <input type="number" id="cFee" value="0" min="0" style="width:100%;padding:12px 16px;border:2px solid #e8e0f0;border-radius:10px;font-family:inherit" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Notes</label>
+          <textarea id="cNotes" rows="3" style="width:100%;padding:12px 16px;border:2px solid #e8e0f0;border-radius:10px;font-family:inherit;resize:vertical" placeholder="Session notes..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">Schedule Consultation</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const token = sessionStorage.getItem("expert_token");
+    if (!token) window.location.href = "/pages/expert-login";
+
+    const expertName = sessionStorage.getItem("expert_name") || "Expert";
+    const expertRole = sessionStorage.getItem("expert_role") || "numerologist";
+    const ROLE_ICONS = { numerologist: "🔢", astrologist: "⭐" };
+    const ROLE_LABELS = { numerologist: "Numerologist", astrologist: "Astrologist" };
+
+    document.getElementById("expertBadge").textContent = `${ROLE_ICONS[expertRole] || "🔭"} ${expertName}`;
+    document.getElementById("sidebarName").textContent = expertName;
+    document.getElementById("sidebarRole").textContent = `${ROLE_ICONS[expertRole] || ""} ${ROLE_LABELS[expertRole] || expertRole}`;
+
+    function authHeaders() { return { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" }; }
+
+    async function apiGet(path) {
+      const res = await fetch(path, { headers: authHeaders() });
+      if (res.status === 401) { logout(); return null; }
+      if (!res.ok) throw new Error("Request failed: " + res.status);
+      return res.json();
+    }
+
+    async function apiPost(path, body) {
+      const res = await fetch(path, { method: "POST", headers: authHeaders(), body: JSON.stringify(body) });
+      if (res.status === 401) { logout(); return null; }
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || "Request failed: " + res.status);
+      }
+      return res.json();
+    }
+
+    async function apiPut(path, body) {
+      const res = await fetch(path, { method: "PUT", headers: authHeaders(), body: JSON.stringify(body) });
+      if (res.status === 401) { logout(); return null; }
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || "Request failed: " + res.status);
+      }
+      return res.json();
+    }
+
+    async function apiDelete(path) {
+      const res = await fetch(path, { method: "DELETE", headers: authHeaders() });
+      if (res.status === 401) { logout(); return null; }
+      return res.json();
+    }
+
+    function logout() {
+      ["expert_token","expert_name","expert_role","expert_username","expert_id"].forEach(k => sessionStorage.removeItem(k));
+      window.location.href = "/pages/expert-login";
+    }
+
+    // ── Tab navigation ──
+    function showTab(name, el) {
+      document.querySelectorAll(".tab-section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      if (el) el.classList.add("active");
+      if (name === "profile") loadProfile();
+      if (name === "consultations") loadConsultations();
+      if (name === "notes") loadAllNotes();
+      if (name === "users") loadUsers();
+      if (name === "earnings") loadEarnings();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = "none";
+    }
+
+    // ── Status helpers ──
+    function statusClass(s) {
+      if (!s) return "s-pending";
+      if (s === "ready") return "s-ready";
+      if (s === "approved" || s === "expert_approved") return "s-approved";
+      if (s === "rejected" || s === "expert_rejected") return "s-rejected";
+      if (s === "reviewing") return "s-reviewing";
+      if (s === "scheduled") return "s-scheduled";
+      if (s === "completed") return "s-completed";
+      if (s === "cancelled") return "s-cancelled";
+      return "s-pending";
+    }
+
+    function typeLabel(t) {
+      return { numerology: "🔢 Numerology", astrology: "⭐ Astrology", combined: "✦ Combined" }[t] || t;
+    }
+
+    // ── Stats ──
+    async function loadStats() {
+      try {
+        const d = await apiGet("/api/expert/stats");
+        if (!d) return;
+        document.getElementById("stTotal").textContent = d.total_reports;
+        document.getElementById("stPending").textContent = d.expert_pending_review;
+        document.getElementById("stAssigned").textContent = d.assigned_reports;
+        document.getElementById("stConsults").textContent = d.total_consultations;
+        document.getElementById("badgePending").textContent = d.expert_pending_review;
+        document.getElementById("earnTotal").textContent = "₹" + (d.total_earnings || 0).toFixed(0);
+        document.getElementById("earnConsults").textContent = d.completed_consultations || 0;
+        document.getElementById("earnScheduled").textContent = d.scheduled_consultations || 0;
+      } catch (e) { /* silent */ }
+    }
+
+    // ── Reports ──
+    let allReports = [];
+    let allFilter = "all";
+    let consultFilter = "all";
+
+    async function loadReports() {
+      try {
+        allReports = await apiGet("/api/expert/reports") || [];
+        renderOverview();
+        renderPending();
+        renderCompleted();
+        renderAll();
+      } catch (e) { /* silent */ }
+    }
+
+    function renderOverview() {
+      const recent = allReports.slice(0, 8);
+      if (!recent.length) {
+        document.getElementById("overviewReports").innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div>No reports yet.</div>';
+        return;
+      }
+      document.getElementById("overviewReports").innerHTML = buildReportTable(recent, true);
+    }
+
+    function renderPending() {
+      const q = (document.getElementById("searchPending")?.value || "").toLowerCase();
+      const list = allReports.filter(r =>
+        (r.expert_status === "pending" || !r.expert_status) &&
+        r.status !== "rejected" &&
+        (!q || r.full_name.toLowerCase().includes(q) || r.report_code.toLowerCase().includes(q))
+      );
+      document.getElementById("pendingList").innerHTML = list.length ? buildReportTable(list) :
+        '<div class="empty-state"><div class="empty-icon">✅</div>No pending reports.</div>';
+    }
+
+    function renderCompleted() {
+      const q = (document.getElementById("searchCompleted")?.value || "").toLowerCase();
+      const list = allReports.filter(r =>
+        (r.expert_status === "approved" || r.status === "ready") &&
+        (!q || r.full_name.toLowerCase().includes(q) || r.report_code.toLowerCase().includes(q))
+      );
+      document.getElementById("completedList").innerHTML = list.length ? buildReportTable(list) :
+        '<div class="empty-state"><div class="empty-icon">📭</div>No completed reports yet.</div>';
+    }
+
+    function setAllFilter(f, btn) {
+      allFilter = f;
+      document.querySelectorAll("#tab-all-reports .filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderAll();
+    }
+
+    function renderAll() {
+      const q = (document.getElementById("searchAll")?.value || "").toLowerCase();
+      let list = allReports.filter(r => {
+        const matchQ = !q || r.full_name.toLowerCase().includes(q) || r.report_code.toLowerCase().includes(q) || (r.status || "").toLowerCase().includes(q);
+        let matchF = true;
+        if (allFilter === "ready") matchF = r.status === "ready";
+        else if (allFilter === "pending") matchF = r.status !== "ready" && r.status !== "rejected";
+        else if (allFilter === "expert_approved") matchF = r.expert_status === "approved";
+        else if (allFilter === "expert_rejected") matchF = r.expert_status === "rejected";
+        return matchQ && matchF;
+      });
+      document.getElementById("allReportsList").innerHTML = list.length ? buildReportTable(list) :
+        '<div class="empty-state"><div class="empty-icon">🔍</div>No reports match your filter.</div>';
+    }
+
+    function buildReportTable(reports, compact = false) {
+      let html = `<div style="overflow-x:auto"><table><thead><tr>
+        <th>Code</th><th>Client</th><th>Type</th><th>Status</th><th>Expert Status</th><th>Date</th><th>Actions</th>
+      </tr></thead><tbody>`;
+      reports.forEach(r => {
+        const date = r.created_at ? r.created_at.split("T")[0] : "—";
+        html += `<tr>
+          <td><strong>${r.report_code}</strong></td>
+          <td>${r.full_name}</td>
+          <td><span class="type-pill">${typeLabel(r.report_type)}</span></td>
+          <td><span class="status-pill ${statusClass(r.status)}">${r.status.replace(/_/g," ")}</span></td>
+          <td><span class="status-pill ${statusClass(r.expert_status)}">${(r.expert_status||"pending").replace(/_/g," ")}</span></td>
+          <td>${date}</td>
+          <td>
+            <button class="btn-sm btn-approve" onclick="openReportDetail('${r.report_code}')">View</button>
+            ${r.status === "ready" ? `<button class="btn-sm" style="background:var(--purple);color:#fff" onclick="downloadReport('${r.report_code}')">PDF</button>` : ""}
+          </td>
+        </tr>`;
+      });
+      html += "</tbody></table></div>";
+      return html;
+    }
+
+    async function downloadReport(code) {
+      window.open(`/api/expert/reports/${code}/download?token=${encodeURIComponent(token)}`, "_blank");
+    }
+
+    // ── Report Detail Modal ──
+    async function openReportDetail(code) {
+      document.getElementById("reportModalContent").innerHTML = "<p style='text-align:center;padding:32px;color:var(--text-muted)'>Loading...</p>";
+      document.getElementById("reportModal").style.display = "flex";
+      try {
+        const r = await apiGet(`/api/expert/reports/${code}/detail`);
+        if (!r) return;
+        let html = `
+          <h3 style="font-family:var(--font-display);color:var(--purple);font-size:1.5rem;margin-bottom:20px">
+            ${r.full_name} <span style="font-size:1rem;color:var(--text-muted)">${r.report_code}</span>
+          </h3>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px" class="detail-grid">
+            ${detailRow("Type", typeLabel(r.report_type))}
+            ${detailRow("Status", `<span class="status-pill ${statusClass(r.status)}">${r.status.replace(/_/g," ")}</span>`)}
+            ${detailRow("Expert Status", `<span class="status-pill ${statusClass(r.expert_status)}">${(r.expert_status||"pending").replace(/_/g," ")}</span>`)}
+            ${detailRow("Date of Birth", r.date_of_birth)}
+            ${detailRow("Birth Time", r.birth_time || "—")}
+            ${detailRow("Birth Place", r.birth_place || "—")}
+            ${detailRow("Email", r.email || "—")}
+            ${detailRow("Phone", r.phone || "—")}
+            ${detailRow("Ordered On", r.created_at ? r.created_at.split("T")[0] : "—")}
+            ${r.expert_approved_at ? detailRow("Approved On", r.expert_approved_at.split("T")[0]) : ""}
+          </div>`;
+
+        // Approve/Reject actions
+        if (r.expert_status !== "approved" && r.expert_status !== "rejected") {
+          html += `<div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+            <button class="btn btn-primary" style="padding:9px 20px;font-size:0.88rem" onclick="reportAction('${code}','approve')">✅ Approve Report</button>
+            <button class="btn" style="padding:9px 20px;font-size:0.88rem;background:#c62828;color:#fff" onclick="reportAction('${code}','reject')">✕ Reject Report</button>
+            ${r.status === "ready" ? `<button class="btn btn-outline" style="padding:9px 20px;font-size:0.88rem" onclick="downloadReport('${code}')">⬇ Download PDF</button>` : ""}
+          </div>`;
+        } else {
+          html += `<div style="margin-bottom:20px">
+            ${r.status === "ready" ? `<button class="btn btn-outline" style="padding:9px 20px;font-size:0.88rem" onclick="downloadReport('${code}')">⬇ Download PDF</button>` : ""}
+          </div>`;
+        }
+
+        // Notes section
+        html += `<div style="margin-bottom:20px">
+          <h4 style="font-family:var(--font-display);color:var(--purple);font-size:1.1rem;margin-bottom:12px">Notes & Guidance</h4>
+          <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+            <select id="noteType" style="padding:8px 12px;border:2px solid #e8e0f0;border-radius:8px;font-family:inherit;font-size:0.85rem">
+              <option value="general">General Note</option>
+              <option value="remedy">Remedy</option>
+              <option value="yearly_guidance">Yearly Guidance</option>
+              <option value="consultation">Consultation Note</option>
+            </select>
+          </div>
+          <textarea id="noteContent" rows="3" style="width:100%;padding:12px;border:2px solid #e8e0f0;border-radius:10px;font-family:inherit;font-size:0.9rem;resize:vertical;margin-bottom:8px" placeholder="Write your note, remedy, or guidance here..."></textarea>
+          <button class="btn btn-primary" style="padding:8px 20px;font-size:0.85rem" onclick="addNote('${code}')">Add Note</button>
+        </div>`;
+
+        // Existing notes
+        if (r.notes && r.notes.length) {
+          html += `<div style="margin-bottom:20px">
+            <h4 style="font-family:var(--font-display);color:var(--purple);font-size:1rem;margin-bottom:10px">Saved Notes (${r.notes.length})</h4>`;
+          const noteTypeColors = { general: "#ede7f6", remedy: "#e8f5e9", yearly_guidance: "#e3f2fd", consultation: "#fff3e0" };
+          const noteTypeLabels = { general: "📝 General", remedy: "🌿 Remedy", yearly_guidance: "📅 Yearly Guidance", consultation: "💬 Consultation" };
+          r.notes.forEach(n => {
+            html += `<div style="background:${noteTypeColors[n.note_type]||"#f5f5f5"};border-radius:10px;padding:12px 14px;margin-bottom:8px;position:relative">
+              <div style="font-size:0.75rem;font-weight:600;color:var(--purple);margin-bottom:4px">${noteTypeLabels[n.note_type]||n.note_type} · ${n.created_at ? n.created_at.split("T")[0] : ""}</div>
+              <div style="font-size:0.9rem;color:var(--text)">${n.content}</div>
+              <button onclick="deleteNote(${n.id},'${code}')" style="position:absolute;top:8px;right:10px;background:none;border:none;cursor:pointer;color:#999;font-size:0.9rem">✕</button>
+            </div>`;
+          });
+          html += `</div>`;
+        }
+
+        // Upload section
+        html += `<div style="margin-bottom:20px">
+          <h4 style="font-family:var(--font-display);color:var(--purple);font-size:1.1rem;margin-bottom:12px">Upload Custom PDF / Notes</h4>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <input type="file" id="uploadFile" accept=".pdf,.jpg,.jpeg,.png,.docx" style="font-size:0.85rem" />
+            <input type="text" id="uploadDesc" placeholder="Description (optional)" style="flex:1;padding:8px 12px;border:2px solid #e8e0f0;border-radius:8px;font-family:inherit;font-size:0.85rem;min-width:140px" />
+            <button class="btn btn-outline" style="padding:8px 16px;font-size:0.85rem" onclick="uploadFile('${code}')">Upload</button>
+          </div>
+        </div>`;
+
+        // Existing uploads
+        if (r.uploads && r.uploads.length) {
+          html += `<div style="margin-bottom:16px">
+            <h4 style="font-family:var(--font-display);color:var(--purple);font-size:1rem;margin-bottom:10px">Uploaded Files</h4>`;
+          r.uploads.forEach(u => {
+            html += `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#f9f5ff;border-radius:10px;margin-bottom:6px">
+              <div>
+                <a href="${u.file_path}" target="_blank" style="color:var(--purple);font-weight:600;font-size:0.88rem">📎 ${u.filename}</a>
+                ${u.description ? `<div style="font-size:0.78rem;color:var(--text-muted)">${u.description}</div>` : ""}
+              </div>
+              <button onclick="deleteUpload(${u.id},'${code}')" style="background:none;border:none;cursor:pointer;color:#c62828;font-size:0.85rem">Delete</button>
+            </div>`;
+          });
+          html += `</div>`;
+        }
+
+        document.getElementById("reportModalContent").innerHTML = html;
+      } catch (e) {
+        document.getElementById("reportModalContent").innerHTML = `<p class="alert alert-error">${e.message}</p>`;
+      }
+    }
+
+    function detailRow(label, value) {
+      return `<div style="padding:8px 0;border-bottom:1px solid #eee">
+        <div style="font-size:0.75rem;font-weight:600;color:var(--text-muted)">${label}</div>
+        <div style="font-size:0.9rem;color:var(--text)">${value}</div>
+      </div>`;
+    }
+
+    async function reportAction(code, action) {
+      const note = prompt(`Add a note for this ${action} (optional):`);
+      try {
+        const res = await apiPost(`/api/expert/reports/${code}/action`, { action, note: note || "" });
+        if (res && res.success) {
+          alert(`Report ${action}d successfully.`);
+          closeModal("reportModal");
+          loadReports();
+          loadStats();
+        }
+      } catch (e) { alert("Error: " + e.message); }
+    }
+
+    async function addNote(code) {
+      const content = document.getElementById("noteContent").value.trim();
+      const note_type = document.getElementById("noteType").value;
+      if (!content) { alert("Please enter note content."); return; }
+      try {
+        const res = await apiPost(`/api/expert/reports/${code}/notes`, { note_type, content });
+        if (res && res.success) {
+          document.getElementById("noteContent").value = "";
+          openReportDetail(code);
+        }
+      } catch (e) { alert("Error: " + e.message); }
+    }
+
+    async function deleteNote(noteId, code) {
+      if (!confirm("Delete this note?")) return;
+      try {
+        await apiDelete(`/api/expert/notes/${noteId}`);
+        openReportDetail(code);
+      } catch (e) { alert("Error: " + e.message); }
+    }
+
+    async function uploadFile(code) {
+      const fileInput = document.getElementById("uploadFile");
+      const desc = document.getElementById("uploadDesc").value.trim();
+      if (!fileInput.files.length) { alert("Please select a file."); return; }
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+      formData.append("description", desc);
+      try {
+        const res = await fetch(`/api/expert/reports/${code}/upload`, {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${token}` },
+          body: formData,
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Upload failed");
+        openReportDetail(code);
+      } catch (e) { alert("Error: " + e.message); }
+    }
+
+    async function deleteUpload(uploadId, code) {
+      if (!confirm("Delete this upload?")) return;
+      try {
+        await apiDelete(`/api/expert/uploads/${uploadId}`);
+        openReportDetail(code);
+      } catch (e) { alert("Error: " + e.message); }
+    }
+
+    // ── Users ──
+    let allUsers = [];
+    async function loadUsers() {
+      try {
+        allUsers = await apiGet("/api/expert/users") || [];
+        renderUsers();
+      } catch (e) { document.getElementById("usersList").innerHTML = `<p class="alert alert-error">${e.message}</p>`; }
+    }
+
+    function renderUsers() {
+      const q = (document.getElementById("searchUsers")?.value || "").toLowerCase();
+      const list = allUsers.filter(u => !q || u.full_name.toLowerCase().includes(q) || (u.email||"").toLowerCase().includes(q));
+      if (!list.length) {
+        document.getElementById("usersList").innerHTML = '<div class="empty-state"><div class="empty-icon">👥</div>No assigned users yet.</div>';
+        return;
+      }
+      let html = `<div style="overflow-x:auto"><table><thead><tr>
+        <th>Name</th><th>DOB</th><th>Birth Place</th><th>Email</th><th>Phone</th><th>Reports</th>
+      </tr></thead><tbody>`;
+      list.forEach(u => {
+        const reportBadges = u.reports.map(r =>
+          `<span class="status-pill ${statusClass(r.status)}" style="margin:2px;cursor:pointer" onclick="openReportDetail('${r.report_code}')">${r.report_code}</span>`
+        ).join("");
+        html += `<tr>
+          <td><strong>${u.full_name}</strong></td>
+          <td>${u.date_of_birth}</td>
+          <td>${u.birth_place}</td>
+          <td>${u.email || "—"}</td>
+          <td>${u.phone || "—"}</td>
+          <td>${reportBadges}</td>
+        </tr>`;
+      });
+      html += "</tbody></table></div>";
+      document.getElementById("usersList").innerHTML = html;
+    }
+
+    // ── Consultations ──
+    let allConsultations = [];
+    async function loadConsultations() {
+      try {
+        allConsultations = await apiGet("/api/expert/consultations") || [];
+        renderConsultations();
+      } catch (e) { document.getElementById("consultationsList").innerHTML = `<p class="alert alert-error">${e.message}</p>`; }
+    }
+
+    function setConsultFilter(f, btn) {
+      consultFilter = f;
+      document.querySelectorAll("#tab-consultations .filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderConsultations();
+    }
+
+    function renderConsultations() {
+      let list = allConsultations;
+      if (consultFilter !== "all") list = list.filter(c => c.status === consultFilter);
+      if (!list.length) {
+        document.getElementById("consultationsList").innerHTML = '<div class="empty-state"><div class="empty-icon">📅</div>No consultations found.</div>';
+        return;
+      }
+      let html = `<div style="overflow-x:auto"><table><thead><tr>
+        <th>Client</th><th>Report</th><th>Date</th><th>Duration</th><th>Mode</th><th>Fee</th><th>Status</th><th>Actions</th>
+      </tr></thead><tbody>`;
+      list.forEach(c => {
+        const dt = c.consultation_date ? c.consultation_date.replace("T"," ").slice(0,16) : "—";
+        html += `<tr>
+          <td><strong>${c.user_name}</strong></td>
+          <td><span style="cursor:pointer;color:var(--purple);font-weight:600" onclick="openReportDetail('${c.report_code}')">${c.report_code}</span></td>
+          <td>${dt}</td>
+          <td>${c.duration_minutes} min</td>
+          <td>${c.mode}</td>
+          <td>₹${c.fee}</td>
+          <td><span class="status-pill ${statusClass(c.status)}">${c.status}</span></td>
+          <td>
+            ${c.status === "scheduled" ? `<button class="btn-sm btn-approve" onclick="markConsultDone(${c.id})">Done</button>` : ""}
+            ${c.status === "scheduled" ? `<button class="btn-sm btn-reject" onclick="cancelConsult(${c.id})">Cancel</button>` : ""}
+          </td>
+        </tr>`;
+      });
+      html += "</tbody></table></div>";
+      document.getElementById("consultationsList").innerHTML = html;
+    }
+
+    async function markConsultDone(id) {
+      try {
+        await apiPut(`/api/expert/consultations/${id}`, { status: "completed" });
+        loadConsultations(); loadStats();
+      } catch (e) { alert("Error: " + e.message); }
+    }
+
+    async function cancelConsult(id) {
+      if (!confirm("Cancel this consultation?")) return;
+      try {
+        await apiPut(`/api/expert/consultations/${id}`, { status: "cancelled" });
+        loadConsultations();
+      } catch (e) { alert("Error: " + e.message); }
+    }
+
+    function openNewConsultModal() {
+      document.getElementById("consultAlert").style.display = "none";
+      document.getElementById("consultForm").reset();
+      document.getElementById("consultModal").style.display = "flex";
+    }
+
+    document.getElementById("consultForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = document.getElementById("cReportCode").value.trim().toUpperCase();
+      const report = allReports.find(r => r.report_code === code);
+      if (!report) {
+        document.getElementById("consultAlert").className = "alert alert-error";
+        document.getElementById("consultAlert").style.display = "block";
+        document.getElementById("consultAlert").textContent = "Report code not found. Please check and try again.";
+        return;
+      }
+      const payload = {
+        report_id: report.id,
+        user_id: report.user_id || 0,
+        consultation_date: document.getElementById("cDate").value,
+        duration_minutes: parseInt(document.getElementById("cDuration").value) || 30,
+        mode: document.getElementById("cMode").value,
+        notes: document.getElementById("cNotes").value,
+        fee: parseFloat(document.getElementById("cFee").value) || 0,
+      };
+      try {
+        const res = await apiPost("/api/expert/consultations", payload);
+        if (res && res.success) {
+          closeModal("consultModal");
+          loadConsultations(); loadStats();
+        }
+      } catch (e) { alert("Error: " + e.message); }
+    });
+
+    // ── Notes (all) ──
+    let notesFilter = "all";
+    async function loadAllNotes() {
+      // Use already-loaded report details to avoid N+1 API calls.
+      // Fetch details only for the first 20 reports to keep it fast.
+      try {
+        const reports = allReports.length ? allReports : (await apiGet("/api/expert/reports") || []);
+        let allNotes = [];
+        const batch = reports.slice(0, 20);
+        await Promise.all(batch.map(async (r) => {
+          try {
+            const detail = await apiGet(`/api/expert/reports/${r.report_code}/detail`);
+            if (detail && detail.notes) {
+              detail.notes.forEach(n => allNotes.push({ ...n, report_code: r.report_code, client_name: r.full_name }));
+            }
+          } catch (e) { /* skip individual failures */ }
+        }));
+        renderAllNotes(allNotes);
+      } catch (e) { document.getElementById("notesList").innerHTML = `<p class="alert alert-error">${e.message}</p>`; }
+    }
+
+    function setNotesFilter(f, btn) {
+      notesFilter = f;
+      document.querySelectorAll("#tab-notes .filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      loadAllNotes();
+    }
+
+    function renderAllNotes(notes) {
+      let list = notes;
+      if (notesFilter !== "all") list = notes.filter(n => n.note_type === notesFilter);
+      if (!list.length) {
+        document.getElementById("notesList").innerHTML = '<div class="empty-state"><div class="empty-icon">📝</div>No notes found.</div>';
+        return;
+      }
+      const typeColors = { general: "#ede7f6", remedy: "#e8f5e9", yearly_guidance: "#e3f2fd", consultation: "#fff3e0" };
+      const typeLabels = { general: "📝 General", remedy: "🌿 Remedy", yearly_guidance: "📅 Yearly Guidance", consultation: "💬 Consultation" };
+      let html = "";
+      list.forEach(n => {
+        html += `<div style="background:${typeColors[n.note_type]||"#f5f5f5"};border-radius:12px;padding:14px 16px;margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span style="font-size:0.78rem;font-weight:600;color:var(--purple)">${typeLabels[n.note_type]||n.note_type}</span>
+            <span style="font-size:0.75rem;color:var(--text-muted)">${n.client_name} · <span style="cursor:pointer;color:var(--purple)" onclick="openReportDetail('${n.report_code}')">${n.report_code}</span> · ${n.created_at ? n.created_at.split("T")[0] : ""}</span>
+          </div>
+          <div style="font-size:0.9rem;color:var(--text)">${n.content}</div>
+        </div>`;
+      });
+      document.getElementById("notesList").innerHTML = html;
+    }
+
+    // ── Earnings ──
+    function loadEarnings() { /* stats already loaded */ }
+
+    // ── Profile ──
+    async function loadProfile() {
+      try {
+        const p = await apiGet("/api/expert/me");
+        if (!p) return;
+        if (p.profile_pic) {
+          document.getElementById("sidebarAvatar").innerHTML = `<img src="${p.profile_pic}" alt="Profile" />`;
+        }
+        document.getElementById("profileContent").innerHTML = `
+          <div style="display:flex;align-items:center;gap:20px;margin-bottom:28px;flex-wrap:wrap">
+            <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--purple-light));display:flex;align-items:center;justify-content:center;font-size:2rem;overflow:hidden;flex-shrink:0">
+              ${p.profile_pic ? `<img src="${p.profile_pic}" style="width:100%;height:100%;object-fit:cover" />` : (ROLE_ICONS[p.role] || "🔭")}
+            </div>
+            <div>
+              <div style="font-family:var(--font-display);font-size:1.6rem;color:var(--purple)">${p.full_name}</div>
+              <div style="color:var(--text-muted);font-size:0.9rem">${ROLE_LABELS[p.role] || p.role} · @${p.username}</div>
+              <div style="margin-top:6px">
+                <label style="font-size:0.8rem;color:var(--text-muted)">Update profile picture:</label>
+                <input type="file" id="picFile" accept=".jpg,.jpeg,.png,.webp" style="font-size:0.8rem;margin-left:8px" onchange="uploadProfilePic()" />
+              </div>
+            </div>
+          </div>
+          <form id="profileForm">
+            <div class="form-row">
+              <div class="form-group"><label>Full Name</label><input type="text" id="pFullName" value="${p.full_name}" style="width:100%;padding:12px 16px;border:2px solid #e8e0f0;border-radius:10px;font-family:inherit" /></div>
+              <div class="form-group"><label>Email</label><input type="email" id="pEmail" value="${p.email}" style="width:100%;padding:12px 16px;border:2px solid #e8e0f0;border-radius:10px;font-family:inherit" /></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Phone</label><input type="tel" id="pPhone" value="${p.phone}" style="width:100%;padding:12px 16px;border:2px solid #e8e0f0;border-radius:10px;font-family:inherit" /></div>
+              <div class="form-group"><label>Experience (years)</label><input type="number" id="pExp" value="${p.experience_years}" style="width:100%;padding:12px 16px;border:2px solid #e8e0f0;border-radius:10px;font-family:inherit" /></div>
+            </div>
+            <div class="form-group"><label>Specialization</label><input type="text" id="pSpec" value="${p.specialization}" style="width:100%;padding:12px 16px;border:2px solid #e8e0f0;border-radius:10px;font-family:inherit" /></div>
+            <div class="form-group"><label>Languages</label><input type="text" id="pLang" value="${p.languages}" style="width:100%;padding:12px 16px;border:2px solid #e8e0f0;border-radius:10px;font-family:inherit" /></div>
+            <div class="form-group"><label>Bio</label><textarea id="pBio" rows="4" style="width:100%;padding:12px 16px;border:2px solid #e8e0f0;border-radius:10px;font-family:inherit;resize:vertical">${p.bio}</textarea></div>
+            <div id="profileAlert" class="alert" style="display:none"></div>
+            <button type="submit" class="btn btn-primary" style="padding:12px 32px">Save Changes</button>
+          </form>
+          <div style="margin-top:24px;padding-top:20px;border-top:1px solid #eee">
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px" class="earnings-stats">
+              <div class="stat-card"><div class="stat-num">${p.total_consultations||0}</div><div class="stat-label">Consultations</div></div>
+              <div class="stat-card"><div class="stat-num" style="color:#2e7d32">₹${(p.total_earnings||0).toFixed(0)}</div><div class="stat-label">Total Earnings</div></div>
+              <div class="stat-card"><div class="stat-num">${p.experience_years||0}</div><div class="stat-label">Years Exp.</div></div>
+            </div>
+          </div>`;
+
+        document.getElementById("profileForm").addEventListener("submit", async (ev) => {
+          ev.preventDefault();
+          const payload = {
+            full_name: document.getElementById("pFullName").value.trim(),
+            email: document.getElementById("pEmail").value.trim(),
+            phone: document.getElementById("pPhone").value.trim(),
+            specialization: document.getElementById("pSpec").value.trim(),
+            bio: document.getElementById("pBio").value.trim(),
+            experience_years: parseInt(document.getElementById("pExp").value) || 0,
+            languages: document.getElementById("pLang").value.trim(),
+          };
+          try {
+            const res = await apiPut("/api/expert/me", payload);
+            if (res && res.success) {
+              const alertEl = document.getElementById("profileAlert");
+              alertEl.className = "alert alert-success";
+              alertEl.style.display = "block";
+              alertEl.textContent = "Profile updated successfully!";
+              sessionStorage.setItem("expert_name", payload.full_name);
+              document.getElementById("sidebarName").textContent = payload.full_name;
+              document.getElementById("expertBadge").textContent = `${ROLE_ICONS[expertRole] || "🔭"} ${payload.full_name}`;
+            }
+          } catch (e) {
+            const alertEl = document.getElementById("profileAlert");
+            alertEl.className = "alert alert-error";
+            alertEl.style.display = "block";
+            alertEl.textContent = e.message;
+          }
+        });
+      } catch (e) {
+        document.getElementById("profileContent").innerHTML = `<p class="alert alert-error">${e.message}</p>`;
+      }
+    }
+
+    async function uploadProfilePic() {
+      const file = document.getElementById("picFile").files[0];
+      if (!file) return;
+      const formData = new FormData();
+      formData.append("file", file);
+      try {
+        const res = await fetch("/api/expert/me/profile-pic", {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${token}` },
+          body: formData,
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Upload failed");
+        loadProfile();
+      } catch (e) { alert("Error: " + e.message); }
+    }
+
+    // ── Init ──
+    loadStats();
+    loadReports();
+    setInterval(() => { loadStats(); loadReports(); }, 30000);
+  </script>
+</body>
+</html>

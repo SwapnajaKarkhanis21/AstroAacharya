@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Us — Astro Aacharya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    /* ── Page-specific styles ── */
+    .about-hero {
+      text-align: center;
+      padding: 72px 0 56px;
+      animation: fadeUp 0.8s ease;
+    }
+    .about-hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      color: #fff;
+      line-height: 1.15;
+      margin-bottom: 18px;
+    }
+    .about-hero h1 em { color: var(--gold); font-style: italic; }
+    .about-hero p {
+      color: rgba(255,255,255,0.75);
+      font-size: 1.1rem;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    /* ── Divider ── */
+    .gold-divider {
+      width: 80px;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 24px auto;
+      border-radius: 2px;
+    }
+
+    /* ── Story section ── */
+    .about-story {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(212,175,55,0.2);
+      border-radius: var(--radius);
+      padding: 48px;
+      margin-bottom: 40px;
+      animation: fadeUp 0.7s ease 0.1s backwards;
+    }
+    .about-story h2 {
+      font-family: var(--font-display);
+      color: var(--gold);
+      font-size: 1.9rem;
+      margin-bottom: 20px;
+    }
+    .about-story p {
+      color: rgba(255,255,255,0.82);
+      font-size: 1.02rem;
+      line-height: 1.85;
+      margin-bottom: 16px;
+    }
+    .about-story p:last-child { margin-bottom: 0; }
+
+    /* ── Mission + Vision cards ── */
+    .mv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+    .mv-card {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(212,175,55,0.2);
+      border-radius: var(--radius);
+      padding: 36px 32px;
+      animation: fadeUp 0.7s ease 0.2s backwards;
+    }
+    .mv-card .mv-icon { font-size: 2.4rem; margin-bottom: 14px; }
+    .mv-card h3 {
+      font-family: var(--font-display);
+      color: var(--gold);
+      font-size: 1.5rem;
+      margin-bottom: 12px;
+    }
+    .mv-card p {
+      color: rgba(255,255,255,0.78);
+      font-size: 0.97rem;
+      line-height: 1.75;
+    }
+
+    /* ── Values grid ── */
+    .values-section { margin-bottom: 40px; }
+    .values-section h2 {
+      font-family: var(--font-display);
+      color: #fff;
+      font-size: 1.9rem;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .values-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+      margin-top: 32px;
+    }
+    .value-item {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(212,175,55,0.15);
+      border-radius: 14px;
+      padding: 28px 24px;
+      text-align: center;
+      transition: border-color 0.3s, transform 0.3s;
+      animation: fadeUp 0.7s ease 0.3s backwards;
+    }
+    .value-item:hover {
+      border-color: var(--gold);
+      transform: translateY(-4px);
+    }
+    .value-item .v-icon { font-size: 2rem; margin-bottom: 12px; }
+    .value-item h4 {
+      font-family: var(--font-display);
+      color: var(--gold);
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+    }
+    .value-item p {
+      color: rgba(255,255,255,0.7);
+      font-size: 0.88rem;
+      line-height: 1.6;
+    }
+
+    /* ── Team section ── */
+    .team-section { margin-bottom: 40px; }
+    .team-section h2 {
+      font-family: var(--font-display);
+      color: #fff;
+      font-size: 1.9rem;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 24px;
+      margin-top: 32px;
+    }
+    .team-card {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(212,175,55,0.2);
+      border-radius: var(--radius);
+      padding: 32px 24px;
+      text-align: center;
+      animation: fadeUp 0.7s ease 0.35s backwards;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .team-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-4px);
+    }
+    .team-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--purple), var(--gold));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      margin: 0 auto 16px;
+      border: 2px solid var(--gold);
+    }
+    .team-card h4 {
+      font-family: var(--font-display);
+      color: #fff;
+      font-size: 1.2rem;
+      margin-bottom: 4px;
+    }
+    .team-card .role {
+      color: var(--gold);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .team-card p {
+      color: rgba(255,255,255,0.65);
+      font-size: 0.88rem;
+      line-height: 1.6;
+    }
+
+    /* ── Stats bar ── */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(212,175,55,0.2);
+      border-radius: var(--radius);
+      padding: 36px 32px;
+      margin-bottom: 40px;
+      text-align: center;
+      animation: fadeUp 0.7s ease 0.4s backwards;
+    }
+    .stat-item h3 {
+      font-family: var(--font-display);
+      color: var(--gold);
+      font-size: 2.4rem;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .stat-item p {
+      color: rgba(255,255,255,0.65);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* ── CTA ── */
+    .about-cta {
+      text-align: center;
+      padding: 56px 40px;
+      background: linear-gradient(135deg, rgba(75,0,130,0.6), rgba(45,27,78,0.8));
+      border: 1px solid rgba(212,175,55,0.3);
+      border-radius: var(--radius);
+      margin-bottom: 60px;
+      animation: fadeUp 0.7s ease 0.5s backwards;
+    }
+    .about-cta h2 {
+      font-family: var(--font-display);
+      color: #fff;
+      font-size: 2rem;
+      margin-bottom: 14px;
+    }
+    .about-cta p {
+      color: rgba(255,255,255,0.75);
+      margin-bottom: 28px;
+      font-size: 1.05rem;
+    }
+    .cta-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .about-story { padding: 28px 20px; }
+      .mv-grid { grid-template-columns: 1fr; }
+      .stats-bar { grid-template-columns: 1fr 1fr; gap: 24px; padding: 28px 20px; }
+      .about-cta { padding: 36px 20px; }
+      .mv-card { padding: 28px 20px; }
+    }
+    @media (max-width: 480px) {
+      .stats-bar { grid-template-columns: 1fr 1fr; }
+      .stat-item h3 { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Nav -->
+    <nav class="nav">
+      <a href="/" class="logo">✦ Astro <span>Aacharya</span></a>
+      <button class="nav-hamburger" aria-label="Menu"
+        onclick="document.getElementById('navLinks').classList.toggle('open')">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/">Home</a></li>
+        <li><a href="/pages/about" class="active-link">About Us</a></li>
+        <li><a href="/pages/why-us">Why Choose Us</a></li>
+        <li><a href="/pages/order">Get Report</a></li>
+        <li><a href="/pages/status">Track Report</a></li>
+      </ul>
+    </nav>
+
+    <!-- Hero -->
+    <section class="about-hero">
+      <div class="hero-badge">Our Story · Our Mission · Our Team</div>
+      <h1>Who We Are &amp; <em>Why We Exist</em></h1>
+      <div class="gold-divider"></div>
+      <p>
+        Astro Aacharya was born from a simple belief — that ancient sacred sciences,
+        when applied with precision and devotion, can illuminate the path forward.
+      </p>
+    </section>
+
+    <!-- Stats bar -->
+    <div class="stats-bar">
+      <div class="stat-item">
+        <h3>5000+</h3>
+        <p>Reports Generated</p>
+      </div>
+      <div class="stat-item">
+        <h3>98%</h3>
+        <p>Client Satisfaction</p>
+      </div>
+      <div class="stat-item">
+        <h3>3</h3>
+        <p>Languages Supported</p>
+      </div>
+      <div class="stat-item">
+        <h3>10+</h3>
+        <p>Years of Wisdom</p>
+      </div>
+    </div>
+
+    <!-- Our Story -->
+    <div class="about-story">
+      <h2>✦ Our Story</h2>
+      <p>
+        Astro Aacharya was founded with a singular purpose — to make the profound wisdom of
+        Vedic numerology, Lo Shu grid analysis, and astrological science accessible to
+        everyone, in their own language, at an honest price.
+      </p>
+      <p>
+        We began as a small team of numerologists and astrologers who were frustrated with
+        vague, generic horoscopes that offered no real guidance. We wanted something
+        different — reports that were specific, actionable, and deeply personal.
+        Reports that could be read by someone in Mumbai and understood equally well
+        by someone in London.
+      </p>
+      <p>
+        Over the years, we built our own computation engine — entirely offline, deterministic,
+        and grounded in authentic classical systems. No AI hallucinations, no copy-paste
+        content. Every interpretation in every report is written by our expert team and
+        encoded into our system with care.
+      </p>
+      <p>
+        Today, Astro Aacharya serves thousands of clients across India and the world,
+        delivering premium reports in English, Hindi, and Marathi — with more languages
+        on the way.
+      </p>
+    </div>
+
+    <!-- Mission & Vision -->
+    <div class="mv-grid">
+      <div class="mv-card">
+        <div class="mv-icon">🎯</div>
+        <h3>Our Mission</h3>
+        <p>
+          To deliver the most accurate, deeply personal, and beautifully presented
+          numerology and astrology reports available — at a price that every Indian
+          family can afford, in a language they understand.
+        </p>
+        <p style="margin-top:12px">
+          We believe spiritual guidance should not be a luxury. It should be a right.
+        </p>
+      </div>
+      <div class="mv-card">
+        <div class="mv-icon">🌟</div>
+        <h3>Our Vision</h3>
+        <p>
+          To become India's most trusted name in sacred sciences — building a platform
+          where every individual can access their cosmic blueprint, consult a verified
+          expert, and walk their dharmic path with clarity and confidence.
+        </p>
+        <p style="margin-top:12px">
+          One report. One life changed.
+        </p>
+      </div>
+    </div>
+
+    <!-- Core Values -->
+    <div class="values-section">
+      <h2>Our Core Values</h2>
+      <div class="gold-divider"></div>
+      <div class="values-grid">
+        <div class="value-item">
+          <div class="v-icon">🔮</div>
+          <h4>Authenticity</h4>
+          <p>Every interpretation is rooted in classical Pythagorean numerology and Vedic traditions — never fabricated.</p>
+        </div>
+        <div class="value-item">
+          <div class="v-icon">🛡️</div>
+          <h4>Privacy</h4>
+          <p>Your birth details are used solely to generate your report. We never share, sell, or misuse personal data.</p>
+        </div>
+        <div class="value-item">
+          <div class="v-icon">📐</div>
+          <h4>Precision</h4>
+          <p>Our computation engine calculates every number with mathematical exactness — no approximations, no guesswork.</p>
+        </div>
+        <div class="value-item">
+          <div class="v-icon">🤝</div>
+          <h4>Trust</h4>
+          <p>We verify every payment personally and stand behind every report we deliver. Your satisfaction is our commitment.</p>
+        </div>
+        <div class="value-item">
+          <div class="v-icon">💎</div>
+          <h4>Quality</h4>
+          <p>From computation to PDF design, every element of your report is crafted to the highest standard.</p>
+        </div>
+        <div class="value-item">
+          <div class="v-icon">🌏</div>
+          <h4>Accessibility</h4>
+          <p>Multilingual reports, honest pricing, and expert consultations — making sacred science available to all.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Team -->
+    <div class="team-section">
+      <h2>The People Behind Astro Aacharya</h2>
+      <div class="gold-divider"></div>
+      <div class="team-grid">
+        <div class="team-card">
+          <div class="team-avatar">🔢</div>
+          <h4>Chief Numerologist</h4>
+          <div class="role">Numerology · Lo Shu · Remedies</div>
+          <p>15+ years of practice in Pythagorean and Chaldean numerology, specialising in life path analysis and karmic patterns.</p>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">⭐</div>
+          <h4>Lead Astrologer</h4>
+          <div class="role">Vedic · Jyotish · Predictions</div>
+          <p>A certified Jyotish Acharya with deep expertise in Lagna charts, Nakshatra analysis, and yearly transit forecasts.</p>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">📜</div>
+          <h4>Report Architect</h4>
+          <div class="role">Content · Design · Languages</div>
+          <p>Crafts the interpretations, remedies, and multilingual content that makes each report meaningful and actionable.</p>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">💻</div>
+          <h4>Technology Team</h4>
+          <div class="role">Engine · PDF · Platform</div>
+          <p>Builds and maintains the offline computation engine, premium PDF generator, and the platform you're using right now.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="about-cta">
+      <h2>Ready to Discover Your Cosmic Blueprint?</h2>
+      <p>Join thousands who have gained clarity, direction, and peace through their personalised report.</p>
+      <div class="cta-buttons">
+        <a href="/pages/order" class="btn btn-primary">Order Your Report →</a>
+        <a href="/pages/why-us" class="btn btn-outline">Why Choose Us</a>
+      </div>
+    </div>
+
+    <footer class="footer">© Astro Aacharya — Guidance for spiritual reflection only.</footer>
+  </div>
+  <script src="/js/site.js"></script>
+</body>
+</html>

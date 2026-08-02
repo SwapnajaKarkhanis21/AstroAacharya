@@ -1,0 +1,35 @@
+# Web framework
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+gunicorn>=22.0.0
+
+# Database
+sqlalchemy>=2.0.25
+alembic>=1.13.1
+psycopg2-binary>=2.9.9
+
+# Validation & config
+pydantic[email]>=2.5.3
+pydantic-settings>=2.1.0
+python-dotenv>=1.0.0
+
+# Auth
+python-jose[cryptography]>=3.3.0
+passlib[bcrypt]>=1.7.4
+
+# HTTP / uploads
+python-multipart>=0.0.6
+
+# PDF generation (English + Devanagari HarfBuzz shaping)
+reportlab>=4.0.9
+Pillow>=10.2.0
+numpy>=1.26.0
+uharfbuzz>=0.37.0
+freetype-py>=2.4.0
+fonttools>=4.45.0
+
+# Utilities
+qrcode>=7.4.2
+python-dateutil>=2.8.2
+pytz>=2023.3.post1
+deep-translator>=1.11.4

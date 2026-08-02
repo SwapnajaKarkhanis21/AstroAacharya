@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expert Portal — Astro Aacharya</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .auth-wrap { min-height: 80vh; display: flex; align-items: center; justify-content: center; padding: 40px 0; }
+    .auth-card { background: var(--cream); border-radius: 20px; padding: 48px 44px; box-shadow: 0 24px 64px rgba(45,27,78,0.3); width: 100%; max-width: 480px; animation: fadeUp 0.6s ease; }
+    .auth-icon { text-align: center; font-size: 3rem; margin-bottom: 8px; }
+    .auth-card h2 { font-family: var(--font-display); color: var(--purple); font-size: 1.9rem; text-align: center; margin-bottom: 4px; }
+    .auth-card .subtitle { text-align: center; color: var(--text-muted); margin-bottom: 28px; font-size: 0.9rem; }
+    .mode-tabs { display: flex; gap: 0; margin-bottom: 24px; background: #f0ebf8; border-radius: 12px; padding: 4px; }
+    .mode-tab { flex: 1; padding: 10px; border: none; border-radius: 10px; cursor: pointer; font-family: var(--font-body); font-size: 0.88rem; font-weight: 600; background: transparent; color: var(--text-muted); transition: all 0.2s; }
+    .mode-tab.active { background: var(--purple); color: #fff; box-shadow: 0 4px 12px rgba(75,0,130,0.25); }
+    .role-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+    .role-tab { flex: 1; padding: 10px; border: 2px solid #e8e0f0; border-radius: 10px; cursor: pointer; font-family: var(--font-body); font-size: 0.85rem; font-weight: 600; background: #fff; color: var(--text-muted); transition: all 0.2s; text-align: center; }
+    .role-tab.active { background: var(--purple); color: #fff; border-color: var(--purple); }
+    .back-link { display: block; text-align: center; margin-top: 20px; color: var(--text-muted); font-size: 0.85rem; text-decoration: none; }
+    .back-link:hover { color: var(--purple); }
+    .form-section { display: none; }
+    .form-section.active { display: block; }
+    .pending-note { background: #fff3e0; border: 1px solid #ffcc80; border-radius: 10px; padding: 12px 16px; font-size: 0.85rem; color: #e65100; margin-top: 16px; text-align: center; }
+    @media (max-width: 600px) {
+      .auth-card { padding: 28px 20px; }
+      .auth-card h2 { font-size: 1.5rem; }
+      .form-row { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="nav">
+      <a href="/" class="logo">✦ Astro <span>Aacharya</span></a>
+    </nav>
+    <div class="auth-wrap">
+      <div class="auth-card">
+        <div class="auth-icon">🔭</div>
+        <h2>Expert Portal</h2>
+        <p class="subtitle">For astrologers &amp; numerologists</p>
+
+        <div class="mode-tabs">
+          <button class="mode-tab active" onclick="setMode('login', this)">Login</button>
+          <button class="mode-tab" onclick="setMode('signup', this)">Sign Up</button>
+        </div>
+
+        <div id="alert" class="alert" style="display:none"></div>
+
+        <!-- LOGIN FORM -->
+        <div class="form-section active" id="loginSection">
+          <div class="role-tabs">
+            <button class="role-tab active" onclick="setRole('numerologist', this)">🔢 Numerologist</button>
+            <button class="role-tab" onclick="setRole('astrologist', this)">⭐ Astrologist</button>
+          </div>
+          <form id="loginForm">
+            <div class="form-group">
+              <label>Username</label>
+              <input type="text" id="loginUsername" required placeholder="Your username" autocomplete="username" />
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input type="password" id="loginPassword" required placeholder="Your password" autocomplete="current-password" />
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px">
+              Login to Dashboard →
+            </button>
+          </form>
+        </div>
+
+        <!-- SIGNUP FORM -->
+        <div class="form-section" id="signupSection">
+          <div class="role-tabs">
+            <button class="role-tab active" onclick="setSignupRole('numerologist', this)">🔢 Numerologist</button>
+            <button class="role-tab" onclick="setSignupRole('astrologist', this)">⭐ Astrologist</button>
+          </div>
+          <form id="signupForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Full Name *</label>
+                <input type="text" id="suFullName" required placeholder="Your full name" />
+              </div>
+              <div class="form-group">
+                <label>Username *</label>
+                <input type="text" id="suUsername" required placeholder="Choose a username" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="suEmail" placeholder="your@email.com" />
+              </div>
+              <div class="form-group">
+                <label>Phone</label>
+                <input type="tel" id="suPhone" placeholder="+91 XXXXX XXXXX" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Specialization</label>
+              <input type="text" id="suSpecialization" placeholder="e.g. Vedic Numerology, Lo Shu Grid" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Experience (years)</label>
+                <input type="number" id="suExperience" min="0" placeholder="5" />
+              </div>
+              <div class="form-group">
+                <label>Languages</label>
+                <input type="text" id="suLanguages" placeholder="English, Hindi" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Bio</label>
+              <textarea id="suBio" rows="3" style="width:100%;padding:12px 16px;border:2px solid #e8e0f0;border-radius:12px;font-family:inherit;font-size:0.95rem;resize:vertical" placeholder="Brief introduction about yourself..."></textarea>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Password *</label>
+                <input type="password" id="suPassword" required placeholder="Create password" />
+              </div>
+              <div class="form-group">
+                <label>Confirm Password *</label>
+                <input type="password" id="suConfirm" required placeholder="Repeat password" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px">
+              Create Account →
+            </button>
+          </form>
+          <div class="pending-note" id="pendingNote" style="display:none">
+            ✅ Account created! Your account is pending admin activation. You'll be able to login once approved.
+          </div>
+        </div>
+
+        <a href="/" class="back-link">← Back to Home</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let selectedRole = "numerologist";
+    let selectedSignupRole = "numerologist";
+    let currentMode = "login";
+
+    function setMode(mode, btn) {
+      currentMode = mode;
+      document.querySelectorAll(".mode-tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("loginSection").classList.toggle("active", mode === "login");
+      document.getElementById("signupSection").classList.toggle("active", mode === "signup");
+      document.getElementById("alert").style.display = "none";
+    }
+
+    function setRole(role, btn) {
+      selectedRole = role;
+      document.querySelectorAll("#loginSection .role-tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function setSignupRole(role, btn) {
+      selectedSignupRole = role;
+      document.querySelectorAll("#signupSection .role-tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function showAlert(msg, type = "error") {
+      const el = document.getElementById("alert");
+      el.className = `alert alert-${type}`;
+      el.style.display = "block";
+      el.textContent = msg;
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      document.getElementById("alert").style.display = "none";
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      try {
+        const res = await fetch("/api/expert/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Login failed");
+        if (data.role !== selectedRole) {
+          throw new Error(`This account is a ${data.role}, not a ${selectedRole}. Please select the correct role tab.`);
+        }
+        sessionStorage.setItem("expert_token", data.token);
+        sessionStorage.setItem("expert_name", data.full_name);
+        sessionStorage.setItem("expert_role", data.role);
+        sessionStorage.setItem("expert_username", data.username);
+        sessionStorage.setItem("expert_id", data.expert_id);
+        window.location.href = "/pages/expert-dashboard";
+      } catch (err) {
+        showAlert(err.message);
+      }
+    });
+
+    document.getElementById("signupForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      document.getElementById("alert").style.display = "none";
+      const pw = document.getElementById("suPassword").value;
+      const confirm = document.getElementById("suConfirm").value;
+      if (pw !== confirm) { showAlert("Passwords do not match"); return; }
+      const payload = {
+        username: document.getElementById("suUsername").value.trim(),
+        full_name: document.getElementById("suFullName").value.trim(),
+        email: document.getElementById("suEmail").value.trim(),
+        phone: document.getElementById("suPhone").value.trim(),
+        password: pw,
+        role: selectedSignupRole,
+        specialization: document.getElementById("suSpecialization").value.trim(),
+        bio: document.getElementById("suBio").value.trim(),
+        experience_years: parseInt(document.getElementById("suExperience").value) || 0,
+        languages: document.getElementById("suLanguages").value.trim(),
+      };
+      try {
+        const res = await fetch("/api/expert/signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Signup failed");
+        document.getElementById("signupForm").style.display = "none";
+        document.getElementById("pendingNote").style.display = "block";
+      } catch (err) {
+        showAlert(err.message);
+      }
+    });
+  </script>
+</body>
+</html>

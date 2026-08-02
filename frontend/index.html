@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Astro Aacharya — Premium Numerology</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="container">
+    <nav class="nav">
+      <a href="/" class="logo">✦ Astro <span>Aacharya</span></a>
+      <button class="nav-hamburger" id="navToggle" aria-label="Menu" onclick="document.getElementById('navLinks').classList.toggle('open')">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/">Home</a></li>
+        <li><a href="/pages/about">About Us</a></li>
+        <li><a href="/pages/why-us">Why Choose Us</a></li>
+        <li><a href="/pages/order">Get Report</a></li>
+        <li><a href="/pages/status">Track Report</a></li>
+        <li><a href="/pages/expert-login">Expert Login</a></li>
+      </ul>
+    </nav>
+
+    <section class="hero">
+      <div class="hero-badge">Offline · Deterministic · Sacred Science</div>
+      <h1>Unlock Your <em>Cosmic Blueprint</em></h1>
+      <p>
+        Premium numerology reports crafted with ancient Lo Shu wisdom,
+        year-wise predictions, and a luxury PDF — no AI, pure cosmic logic.
+      </p>
+      <a href="/pages/order" class="btn btn-primary">Begin Your Journey →</a>
+      <a href="/pages/status" class="btn btn-outline" style="margin-left:12px">Check Status</a>
+    </section>
+
+    <section class="features">
+      <article class="card">
+        <div class="card-icon">🔢</div>
+        <h3>Complete Numerology</h3>
+        <p>Life Path, Destiny, Soul, Personality, Birthday, Maturity & Master Numbers 11, 22, 33.</p>
+      </article>
+      <article class="card">
+        <div class="card-icon">📅</div>
+        <h3>Year-Wise Forecasts</h3>
+        <p>Personal Year cycles with career, wealth, love, health & spiritual guidance for 5+ years.</p>
+      </article>
+      <article class="card">
+        <div class="card-icon">📜</div>
+        <h3>Luxury PDF Report</h3>
+        <p>Purple & gold premium document with Lo Shu grid, remedies, and styled yearly pages.</p>
+      </article>
+    </section>
+
+    <footer class="footer">© Astro Aacharya — Guidance for spiritual reflection only.</footer>
+  </div>
+  <script src="/js/site.js"></script>
+</body>
+</html>
